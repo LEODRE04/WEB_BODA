@@ -15,7 +15,7 @@ no se indexa; sin una clave válida el backend no devuelve ningún dato.
    aviso cuando alguien cambia su respuesta de "sí" a "no".
 2. **Recargar la hoja.** Aparece un menú nuevo, **Boda**.
 3. **Boda > Preparar el panel.** Agrega lo que falte: en Invitados las
-   columnas `grupo`, `prioridad`, `telefono` y `mesa`; en Aportes la
+   columnas `grupo`, `prioridad`, `telefono`, `mesa` y `cancelable`; en Aportes la
    columna `estado`; y las pestañas `Mesas` e `Historial`. Lo que ya existe
    no se toca.
 4. **Boda > Crear claves del panel.** Muestra una clave para André y otra
@@ -38,10 +38,30 @@ no se indexa; sin una clave válida el backend no devuelve ningún dato.
 
 Antes de enviar las invitaciones se puede reemplazar toda la lista de una
 vez: crea una pestaña **Importar** con los encabezados `nombre`, `pases`,
-`tipo_invitacion` (`completa` o `ceremonia`), `grupo` y `prioridad`, pega
+`tipo_invitacion` (`completa`, `ceremonia` o `significativa`), `grupo` y `prioridad`, pega
 la lista y ejecuta **Boda > Reemplazar invitados con la pestaña Importar**.
 Cada invitado recibe un código nuevo con sufijo, y se borran respuestas,
 aperturas y mesas asignadas (eran de los códigos anteriores).
+
+## Tipos de invitación
+
+- **Ceremonia y recepción** (`completa`) y **Solo ceremonia** (`ceremonia`).
+- **Significativa** (`significativa`): para quienes sabemos que no podrán
+  venir pero queremos que reciban la invitación. Ven todo (ceremonia y
+  recepción) menos la mesa de regalos y la confirmación, y en su lugar una
+  sección **Fotos de la fiesta**. Las fotos se agregan en `js/config.js`
+  (`galeriaFiesta`, ver docs/FOTOS.md); mientras esté vacía dice que se
+  subirán después de la boda. En el panel no cuentan en los totales de
+  ceremonia ni recepción: tienen su propio cuadro en el Resumen.
+
+## Cancelables
+
+"Marcar cancelable" en un invitado lo deja como candidato a salir si el
+aforo se llena (columna `cancelable` de Invitados). En el Resumen, la
+ceremonia y la recepción muestran "De 220, 30 son cancelables · 190 sin
+ellas" (cuenta personas confirmadas o por confirmar, no las que dijeron que
+no). Tocar esa línea abre la lista filtrada; también está el filtro de
+estado "Cancelables" y la columna en el Excel.
 
 ## Qué hace cada sección
 

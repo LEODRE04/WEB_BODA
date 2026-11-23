@@ -26,3 +26,10 @@ sips -Z 1280 -s format jpeg -s formatOptions 55 "original.jpg" --out img/p1.jpg
 `-Z 1280` limita el lado más largo a 1280px; `formatOptions 55` es la
 calidad JPEG (0-100). Para la galería (`#galeria`) se puede agregar más
 fotos directamente en el HTML siguiendo el mismo patrón `<div class="photo">`.
+
+## Fotos de la fiesta (invitaciones significativas)
+
+Después de la boda: comprime las fotos con el mismo comando `sips` a
+`img/fiesta/01.jpg`, `02.jpg`… y agrega sus rutas en `galeriaFiesta`
+(`js/config.js`), subiendo el `?v=` de config.js en index.html. Solo las
+ven las invitaciones de tipo `significativa`.

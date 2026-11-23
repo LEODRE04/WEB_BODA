@@ -109,13 +109,20 @@
   // todos sus pases si aún no responde (reserva provisional); 0 si no viene.
   function asientosDe(g) {
     var e = estadoDe(g);
+    if (g.tipo === "significativa") return 0;
     if (e === "confirmado") return g.respuesta.num_asistentes || 1;
     if (e === "rechazado") return 0;
     return g.pases;
   }
   // Solo quien va a la recepción se sienta en una mesa: las invitaciones
   // "solo ceremonia" no aparecen para sentar ni ocupan lugares.
-  function vaARecepcion(g) { return g.tipo !== "ceremonia"; }
+  function vaARecepcion(g) { return g.tipo !== "ceremonia" && g.tipo !== "significativa"; }
+  // "Significativa": sabemos que no podrán venir, pero les llega la
+  // invitación (sin regalos ni confirmación). No cuentan en los totales.
+  function esSignificativa(g) { return g.tipo === "significativa"; }
+  function vaACeremonia(g) { return !esSignificativa(g); }
+  var TIPOS = { completa: "Ceremonia y recepción", ceremonia: "Solo ceremonia", significativa: "Significativa" };
+  function tipoTxt(g) { return TIPOS[g.tipo] || TIPOS.completa; }
   function mesaPorId(id) { return (estado.datos.mesas || []).filter(function (m) { return m.id === id; })[0] || null; }
   function nombreMesa(id) { var m = mesaPorId(id); return m ? m.nombre : ""; }
   // Una invitación puede sentarse entera en una mesa ("m1") o repartida
@@ -260,7 +267,10 @@
 
   // ————— RESUMEN —————
   function vistaResumen(el) {
-    var inv = estado.datos.invitados;
+    var inv = estado.datos.invitados.filter(vaACeremonia);
+    var sig = estado.datos.invitados.filter(esSignificativa);
+    var sigPersonas = sig.reduce(function (s, g) { return s + g.pases; }, 0);
+    var sigAbrieron = sig.filter(function (g) { return g.aperturas > 0; }).length;
     var c = { confirmado: 0, duda: 0, rechazado: 0, leido: 0, sin_abrir: 0 };
     inv.forEach(function (g) { c[estadoDe(g)]++; });
     var total = inv.length || 1;
@@ -335,6 +345,9 @@
       return '<section class="adm-card adm-evento">' +
         '<div class="adm-evento-cab"><h2>' + titulo + '</h2><small>' + invs + (invs === 1 ? " invitación" : " invitaciones") + '</small></div>' +
         '<div class="adm-evento-total"><strong>' + r.maximo + '</strong><span>' + etiquetaTotal + '<br><small>' + r.confirmados + ' confirmadas · ' + r.pendientes + ' por confirmar</small></span></div>' +
+        (r.cancelables
+          ? '<p class="adm-cancelables is-link" data-filtro="' + esc(JSON.stringify({ estado: "cancelable", tipo: tipo })) + '">De ' + r.maximo + ', <b>' + r.cancelables + '</b> ' + (r.cancelables === 1 ? "es cancelable" : "son cancelables") + ' · <b>' + (r.maximo - r.cancelables) + '</b> sin ellas</p>'
+          : "") +
         barraPersonas(r) +
         '<ul class="adm-libro">' +
           fila("", "Invitados en teoría", r.teoria, "", tipo ? { tipo: tipo } : {}, "todos los pases") +
@@ -346,6 +359,7 @@
           fila("duda", "En duda", r.duda, "", { estado: "duda", tipo: tipo }) +
           fila("leido", "Leyeron, sin responder", r.leido, "", { estado: "leido", tipo: tipo }) +
           fila("nada", "Sin abrir", r.sin_abrir, "", { estado: "sin_abrir", tipo: tipo }) +
+          (r.cancelables ? fila("cancel", "Cancelables si se llena el aforo", r.cancelables, "", { estado: "cancelable", tipo: tipo }, "incluidas arriba") : "") +
         '</ul>' +
         (estimado !== null && r.pendientes
           ? '<p class="adm-estimado">Estimado: <b>≈ ' + estimado + '</b> personas si los pendientes responden como hasta ahora (' + Math.round(tasa * 100) + '% de los pases confirmados).</p>'
@@ -356,8 +370,14 @@
     el.innerHTML =
       '<div class="adm-eventos">' +
         evento("Recepción", rec, "completa", recepcion.length, "Platos a contar") +
-        evento("Ceremonia", cer, "", inv.length, "Personas como máximo") +
+        evento("Ceremonia", cer, "presencial", inv.length, "Personas como máximo") +
       '</div>' +
+      (sig.length
+        ? '<section class="adm-card adm-significativas is-link" data-filtro="' + esc(JSON.stringify({ tipo: "significativa" })) + '">' +
+            '<div class="adm-evento-cab"><h2>Invitaciones significativas</h2><small>no vendrán · no cuentan en los totales</small></div>' +
+            '<p><b>' + sig.length + '</b> ' + (sig.length === 1 ? "invitación" : "invitaciones") + ' · ' + sigPersonas + (sigPersonas === 1 ? " persona" : " personas") + ' · <b>' + sigAbrieron + '</b> ya ' + (sigAbrieron === 1 ? "la abrió" : "la abrieron") + '</p>' +
+          '</section>'
+        : "") +
       '<section class="adm-kpis">' + kpis.map(function (k) {
         var dato = k[3] ? ' data-filtro="' + esc(JSON.stringify(k[3])) + '"' : "";
         return '<div class="adm-kpi' + (k[3] ? " is-link" : "") + '"' + dato + '><span>' + esc(k[0]) + '</span><strong>' + esc(k[1]) + '</strong><small>' + esc(k[2]) + '</small></div>';
@@ -406,10 +426,13 @@
   // los pases; "maximo" descuenta a quienes no vienen y los pases que no se
   // usaron al confirmar con menos personas.
   function personasDe(lista) {
-    var r = { teoria: 0, confirmados: 0, duda: 0, leido: 0, sin_abrir: 0, no: 0, menos: 0, extra: 0 };
+    var r = { teoria: 0, confirmados: 0, duda: 0, leido: 0, sin_abrir: 0, no: 0, menos: 0, extra: 0, cancelables: 0 };
     lista.forEach(function (g) {
       var e = estadoDe(g);
       r.teoria += g.pases;
+      // Cancelables: personas que todavía cuentan en el máximo (confirmadas
+      // o por confirmar) y que se pueden sacar si se llena el aforo.
+      if (g.cancelable && e !== "rechazado") r.cancelables += e === "confirmado" ? (g.respuesta.num_asistentes || 1) : g.pases;
       if (e === "confirmado") {
         var n = g.respuesta.num_asistentes || 1;
         r.confirmados += n;
@@ -428,12 +451,15 @@
     return estado.datos.invitados.filter(function (g) {
       if (q && (g.nombre + " " + g.codigo).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").indexOf(q) === -1) return false;
       if (f.grupo && g.grupo !== f.grupo) return false;
-      if (f.estado === "menos" || f.estado === "mas") {
+      if (f.estado === "cancelable") {
+        if (!g.cancelable || estadoDe(g) === "rechazado") return false;
+      } else if (f.estado === "menos" || f.estado === "mas") {
         if (estadoDe(g) !== "confirmado") return false;
         var n = g.respuesta.num_asistentes || 1;
         if (f.estado === "menos" ? n >= g.pases : n <= g.pases) return false;
       } else if (f.estado && estadoDe(g) !== f.estado) return false;
-      if (f.tipo && g.tipo !== f.tipo) return false;
+      if (f.tipo === "presencial") { if (!vaACeremonia(g)) return false; }
+      else if (f.tipo && g.tipo !== f.tipo) return false;
       if (f.mesa === "sin" && !(vaARecepcion(g) && porSentar(g) > 0)) return false;
       if (f.mesa === "con" && !g.mesa) return false;
       return true;
@@ -462,8 +488,8 @@
       '<div class="adm-filtros">' +
         '<input type="search" id="f-q" placeholder="Buscar por nombre" value="' + esc(f.q) + '" aria-label="Buscar invitado">' +
         '<select id="f-grupo" aria-label="Grupo">' + opciones(grupos(), f.grupo, "Todos los grupos") + '</select>' +
-        '<select id="f-estado" aria-label="Estado">' + opciones(Object.keys(ESTADOS).map(function (k) { return [k, ESTADOS[k].txt]; }).concat([["menos", "Confirmó con menos pases"], ["mas", "Confirmó con más pases"]]), f.estado, "Todos los estados") + '</select>' +
-        '<select id="f-tipo" aria-label="Tipo de invitación">' + opciones([["completa", "Ceremonia y recepción"], ["ceremonia", "Solo ceremonia"]], f.tipo, "Todo tipo") + '</select>' +
+        '<select id="f-estado" aria-label="Estado">' + opciones(Object.keys(ESTADOS).map(function (k) { return [k, ESTADOS[k].txt]; }).concat([["menos", "Confirmó con menos pases"], ["mas", "Confirmó con más pases"], ["cancelable", "Cancelables"]]), f.estado, "Todos los estados") + '</select>' +
+        '<select id="f-tipo" aria-label="Tipo de invitación">' + opciones([["presencial", "Van a la ceremonia (sin significativas)"], ["completa", "Ceremonia y recepción"], ["ceremonia", "Solo ceremonia"], ["significativa", "Significativas"]], f.tipo, "Todo tipo") + '</select>' +
         '<select id="f-mesa" aria-label="Mesa">' + opciones([["sin", "Sin mesa"], ["con", "Con mesa"]], f.mesa, "Con y sin mesa") + '</select>' +
       '</div>' +
       '<p class="adm-cuenta" id="inv-cuenta"></p>' +
@@ -486,20 +512,24 @@
         return '<article class="adm-inv" data-codigo="' + esc(g.codigo) + '">' +
           '<div class="adm-inv-main">' +
             '<div class="adm-inv-nombre">' + esc(g.nombre) + '</div>' +
-            '<div class="adm-inv-meta">' + esc([g.grupo, g.tipo === "ceremonia" ? "Solo ceremonia" : "Ceremonia y recepción", g.pases + (g.pases === 1 ? " pase" : " pases")].filter(String).join(" · ")) + '</div>' +
+            '<div class="adm-inv-meta">' + esc([g.grupo, tipoTxt(g), g.pases + (g.pases === 1 ? " pase" : " pases")].filter(String).join(" · ")) + '</div>' +
             '<div class="adm-inv-meta">' + (g.aperturas ? "Abrió " + g.aperturas + (g.aperturas === 1 ? " vez" : " veces") + " · última " + esc(fechaCorta(g.ultima_apertura)) : "No abrió el link") +
               (r && r.enviado_en ? " · respondió " + esc(fechaCorta(r.actualizado_en || r.enviado_en)) : "") + '</div>' +
           '</div>' +
-          '<span class="adm-chip is-' + ESTADOS[e].cls + '">' + ESTADOS[e].txt + (e === "confirmado" ? " · " + r.num_asistentes + (r.num_asistentes < g.pases ? " de " + g.pases : "") : "") + '</span>' +
+          '<span class="adm-chips"><span class="adm-chip is-' + ESTADOS[e].cls + '">' + ESTADOS[e].txt + (e === "confirmado" ? " · " + r.num_asistentes + (r.num_asistentes < g.pases ? " de " + g.pases : "") : "") + '</span>' +
+            (g.cancelable && vaACeremonia(g) ? '<span class="adm-chip is-cancel">Cancelable</span>' : "") + '</span>' +
           (vaARecepcion(g)
             ? '<label class="adm-inv-mesa"><span>Mesa</span><select data-accion="mesa"' + (e === "rechazado" ? " disabled" : "") + '>' +
                 opciones((esDividida(g) || porSentar(g) && g.mesa ? [[g.mesa, "Repartida: " + textoMesas(g) + (porSentar(g) ? " · faltan " + porSentar(g) : "")]] : []).concat(mesas), g.mesa, "Sin mesa") + '</select></label>'
-            : '<span class="adm-inv-mesa">Sin mesa · solo ceremonia</span>') +
+            : '<span class="adm-inv-mesa">' + (esSignificativa(g) ? "Sin mesa · no vendrá" : "Sin mesa · solo ceremonia") + '</span>') +
           '<div class="adm-inv-acciones">' +
             '<button type="button" class="adm-btn adm-btn-mini" data-accion="copiar">Copiar link</button>' +
-            (e !== "confirmado" && e !== "rechazado" ? '<a class="adm-btn adm-btn-mini" target="_blank" rel="noopener" href="' + esc(whatsappDe(g)) + '">Recordar por WhatsApp</a>' : "") +
-            '<button type="button" class="adm-btn adm-btn-mini" data-accion="editar" aria-expanded="' + editando + '">' + (r ? "Editar respuesta" : "Cargar respuesta") + '</button>' +
-            '<button type="button" class="adm-btn adm-btn-mini" data-accion="duda" aria-pressed="' + (e === "duda") + '">' + (e === "duda" ? "Quitar duda" : "Marcar en duda") + '</button>' +
+            (e !== "confirmado" && e !== "rechazado" && vaACeremonia(g) ? '<a class="adm-btn adm-btn-mini" target="_blank" rel="noopener" href="' + esc(whatsappDe(g)) + '">Recordar por WhatsApp</a>' : "") +
+            (vaACeremonia(g) || r ? '<button type="button" class="adm-btn adm-btn-mini" data-accion="editar" aria-expanded="' + editando + '">' + (r ? "Editar respuesta" : "Cargar respuesta") + '</button>' : "") +
+            (vaACeremonia(g)
+              ? '<button type="button" class="adm-btn adm-btn-mini" data-accion="duda" aria-pressed="' + (e === "duda") + '">' + (e === "duda" ? "Quitar duda" : "Marcar en duda") + '</button>' +
+                '<button type="button" class="adm-btn adm-btn-mini" data-accion="cancelable" aria-pressed="' + !!g.cancelable + '">' + (g.cancelable ? "Quitar cancelable" : "Marcar cancelable") + '</button>'
+              : "") +
             '<button type="button" class="adm-btn adm-btn-mini" data-accion="datos" aria-expanded="' + (estado.editandoDatos === g.codigo) + '">Editar datos</button>' +
           '</div>' +
           (editando ? formRespuesta(g) : "") +
@@ -530,7 +560,9 @@
         (g ? "" : '<h2>Nuevo invitado</h2>') +
         '<label class="adm-campo-ancho">Nombre como aparecerá en la invitación <input name="nombre" required maxlength="120" value="' + esc(d.nombre) + '" placeholder="Ej.: Familia Rodríguez"></label>' +
         '<label>Pases <input name="pases" type="number" min="1" max="10" value="' + esc(d.pases) + '"></label>' +
-        '<label>Invitación <select name="tipo"><option value="completa"' + (d.tipo !== "ceremonia" ? " selected" : "") + '>Ceremonia y recepción</option><option value="ceremonia"' + (d.tipo === "ceremonia" ? " selected" : "") + '>Solo ceremonia</option></select></label>' +
+        '<label>Invitación <select name="tipo">' + Object.keys(TIPOS).map(function (t) {
+          return '<option value="' + t + '"' + ((TIPOS[d.tipo] ? d.tipo : "completa") === t ? " selected" : "") + '>' + TIPOS[t] + (t === "significativa" ? " (no vendrá)" : "") + '</option>';
+        }).join("") + '</select></label>' +
         '<label>Grupo <input name="grupo" list="dl-grupos" maxlength="60" value="' + esc(d.grupo) + '" placeholder="Ej.: Familia Novia"></label>' +
         '<label>Prioridad <input name="prioridad" maxlength="10" value="' + esc(d.prioridad) + '" placeholder="0, 1, 2…"></label>' +
         '<label>Teléfono <input name="telefono" inputmode="tel" maxlength="20" value="' + esc(d.telefono) + '" placeholder="987654321"></label>' +
@@ -549,7 +581,7 @@
       if (!datos.nombre) { toast("Escribe el nombre.", true); return; }
       if (codigo) {
         var g = invitado(codigo);
-        if (g && g.mesa && datos.tipo_invitacion === "ceremonia") datos.quitarMesa = true;
+        if (g && g.mesa && datos.tipo_invitacion !== "completa") datos.quitarMesa = true;
       }
       var btn = form.querySelector('[type="submit"]');
       btn.disabled = true;
@@ -597,6 +629,20 @@
         api("marcarDuda", { codigo: g.codigo, duda: marcar }).then(function (res) {
           g.duda = marcar ? (res.duda || new Date().toISOString()) : "";
           toast(g.nombre + (marcar ? " quedó en duda." : " ya no está en duda."));
+          sync("Guardado");
+          pintarLista();
+        }).catch(function (err) {
+          b.disabled = false;
+          sync("");
+          toast("No se pudo guardar: " + (/acci[oó]n/i.test(err.message) ? "falta actualizar el Apps Script (nueva versión)." : err.message), true);
+        });
+      } else if (accion === "cancelable") {
+        var marcarC = !g.cancelable;
+        b.disabled = true;
+        sync("Guardando…");
+        api("marcarCancelable", { codigo: g.codigo, cancelable: marcarC }).then(function () {
+          g.cancelable = marcarC;
+          toast(g.nombre + (marcarC ? " quedó como cancelable." : " ya no es cancelable."));
           sync("Guardado");
           pintarLista();
         }).catch(function (err) {
@@ -1022,13 +1068,13 @@
         '<h2 class="solo-imprimir">Lista de entrada · Boda de André &amp; Krisli · ' + personas + ' personas</h2>' +
         (conf.length ? '<table><thead><tr><th class="adm-check"></th><th>Nombre</th><th>Personas</th><th>Mesa</th><th>Grupo</th><th>Invitación</th></tr></thead><tbody>' +
           conf.map(function (g) {
-            return '<tr><td class="adm-check">☐</td><td>' + esc(g.nombre) + '</td><td>' + g.respuesta.num_asistentes + '</td><td>' + esc(textoMesas(g) || "—") + '</td><td>' + esc(g.grupo) + '</td><td>' + (g.tipo === "ceremonia" ? "Solo ceremonia" : "Ceremonia y recepción") + '</td></tr>';
+            return '<tr><td class="adm-check">☐</td><td>' + esc(g.nombre) + '</td><td>' + g.respuesta.num_asistentes + '</td><td>' + esc(textoMesas(g) || "—") + '</td><td>' + esc(g.grupo) + '</td><td>' + esc(tipoTxt(g)) + '</td></tr>';
           }).join("") + '</tbody></table>' : '<p class="adm-vacio">Todavía nadie confirmó.</p>') +
       '</section>';
 
     $("#ent-csv", el).addEventListener("click", function () {
       descargarCsv("Lista-de-entrada.csv", ["Nombre", "Personas", "Mesa", "Grupo", "Invitación", "Llegó"], conf.map(function (g) {
-        return [g.nombre, g.respuesta.num_asistentes, textoMesas(g), g.grupo, g.tipo === "ceremonia" ? "Solo ceremonia" : "Ceremonia y recepción", ""];
+        return [g.nombre, g.respuesta.num_asistentes, textoMesas(g), g.grupo, tipoTxt(g), ""];
       }));
     });
     $("#ent-todos", el).addEventListener("click", descargarExcelInvitados);
@@ -1071,7 +1117,7 @@
   }
 
   function xlsxInvitados() {
-    var columnas = [["Nombre", 34], ["Grupo", 20], ["Prioridad", 10], ["Invitación", 23], ["Pases", 7], ["Estado", 20],
+    var columnas = [["Nombre", 34], ["Grupo", 20], ["Prioridad", 10], ["Invitación", 23], ["Pases", 7], ["Estado", 20], ["Cancelable", 11],
       ["Personas confirmadas", 12], ["Respondió el", 17], ["Última actualización", 17], ["Mesa", 16], ["Teléfono", 14],
       ["Veces que abrió", 10], ["Última apertura", 17], ["Código", 26], ["Link", 60]];
     var filas = estado.datos.invitados.slice().sort(function (a, b) {
@@ -1079,7 +1125,7 @@
     }).map(function (g) {
       var e = estadoDe(g), r = g.respuesta || {};
       return [g.nombre, g.grupo, /^\d+$/.test(g.prioridad) ? Number(g.prioridad) : g.prioridad,
-        g.tipo === "ceremonia" ? "Solo ceremonia" : "Ceremonia y recepción", g.pases, ESTADOS[e].txt,
+        tipoTxt(g), g.pases, ESTADOS[e].txt, g.cancelable ? "Sí" : "",
         e === "confirmado" ? r.num_asistentes : e === "rechazado" ? 0 : "",
         fechaExcel(r.enviado_en), fechaExcel(r.actualizado_en), textoMesas(g), g.telefono,
         g.aperturas, fechaExcel(g.ultima_apertura), g.codigo, linkDe(g)];

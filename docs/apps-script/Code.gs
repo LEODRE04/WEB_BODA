@@ -11,8 +11,9 @@
  *     código | nombre | acompañantes_permitidos | tipo_invitacion |
  *     abierto_en | ultima_apertura | aperturas
  *     (tipo_invitacion: "completa" = ceremonia + recepción, o
- *     "ceremonia" = solo ceremonia — deja la celda vacía y cuenta como
- *     "completa")
+ *     "ceremonia" = solo ceremonia, o "significativa" = sabemos que no
+ *     podrán venir: ven todo menos regalos y confirmación, más la galería
+ *     de fotos — deja la celda vacía y cuenta como "completa")
  *     (las tres últimas se llenan solas cuando el invitado abre su link:
  *     ustedes solo ponen el encabezado y no las tocan más)
  *
@@ -300,7 +301,7 @@ function invitadoDesdeFila(codigo, fila, nombre, acomp, tipo) {
     fila: fila,
     nombre: nombre,
     acompanantes_permitidos: Number(acomp || 0),
-    tipo_invitacion: String(tipo || "completa").trim() || "completa",
+    tipo_invitacion: tipoValido(tipo),
   };
 }
 
@@ -1083,6 +1084,7 @@ function handleAdmin(data) {
       case "guardarMesas": return jsonOut(adminGuardarMesas(quien, data));
       case "marcarAporte": return jsonOut(adminMarcarAporte(quien, data));
       case "marcarDuda": return jsonOut(adminMarcarDuda(quien, data));
+      case "marcarCancelable": return jsonOut(adminMarcarCancelable(quien, data));
       case "guardarInvitado": return jsonOut(adminGuardarInvitado(quien, data));
       default: return jsonOut({ error: "acción desconocida" });
     }
@@ -1150,12 +1152,13 @@ function adminDatos(quien) {
       codigo: codigo,
       nombre: String(g.nombre || ""),
       pases: 1 + Number(g["acompañantes_permitidos"] || g.acompanantes_permitidos || 0),
-      tipo: String(g.tipo_invitacion || "completa").trim() || "completa",
+      tipo: tipoValido(g.tipo_invitacion),
       grupo: String(g.grupo || "").trim(),
       prioridad: g.prioridad === "" || g.prioridad == null ? "" : String(g.prioridad),
       telefono: String(g.telefono || "").replace(/[^\d]/g, ""),
       mesa: String(g.mesa || "").trim(),
       duda: fechaIso(g.duda),
+      cancelable: esVerdadero(g.cancelable),
       abierto_en: fechaIso(g.abierto_en),
       ultima_apertura: fechaIso(g.ultima_apertura),
       aperturas: Number(g.aperturas || 0),
@@ -1268,6 +1271,32 @@ function adminMarcarDuda(quien, data) {
   return { ok: true, duda: marcar ? ahora.toISOString() : "" };
 }
 
+// Marca (o desmarca) a un invitado como "cancelable": alguien que se puede
+// sacar de la lista si el aforo se llena. Columna "cancelable" de Invitados.
+function adminMarcarCancelable(quien, data) {
+  var codigo = normalizarCodigo(data.codigo);
+  var sheet = requireSheet(SHEET_INVITADOS);
+  var fila = buscarFilaPorClave(sheet, codigo);
+  if (!fila) throw new Error("ese invitado no existe");
+  var col = asegurarColumna(sheet, "cancelable");
+  var marcar = data.cancelable === true || data.cancelable === "true";
+  sheet.getRange(fila, col).setValue(marcar ? "sí" : "");
+  registrarHistorial(quien, codigo, sheet.getRange(fila, 2).getValue(), marcar ? "marcó como cancelable" : "quitó de cancelables", "", "");
+  return { ok: true, cancelable: marcar };
+}
+
+function esVerdadero(v) {
+  return v === true || /^(s[ií]|x|true|1)$/i.test(String(v == null ? "" : v).trim());
+}
+
+// tipo_invitacion válido: "completa" (ceremonia + recepción), "ceremonia"
+// (solo ceremonia) o "significativa" (sabemos que no podrán venir: ven
+// toda la invitación, sin regalos ni confirmación, y con galería de fotos).
+function tipoValido(v) {
+  v = String(v == null ? "" : v).trim().toLowerCase();
+  return v === "ceremonia" || v === "significativa" ? v : "completa";
+}
+
 function adminAsignarMesa(quien, data) {
   var codigo = normalizarCodigo(data.codigo);
   var sheet = requireSheet(SHEET_INVITADOS);
@@ -1277,7 +1306,9 @@ function adminAsignarMesa(quien, data) {
   var antes = String(sheet.getRange(fila, col).getValue() || "");
   var mesa = String(data.mesa || "").trim();
   // Las invitaciones "solo ceremonia" no van a la recepción: sin mesa.
-  if (mesa && findGuest(codigo).tipo_invitacion === "ceremonia") throw new Error("invitación solo a la ceremonia: no lleva mesa");
+  var tipoG = tipoValido(findGuest(codigo).tipo_invitacion);
+  if (mesa && tipoG === "ceremonia") throw new Error("invitación solo a la ceremonia: no lleva mesa");
+  if (mesa && tipoG === "significativa") throw new Error("invitación significativa: no lleva mesa");
   sheet.getRange(fila, col).setValue(celda(mesa));
   registrarHistorial(quien, codigo, sheet.getRange(fila, 2).getValue(), "asignó mesa", antes || "sin mesa", mesa || "sin mesa");
   return { ok: true };
@@ -1343,7 +1374,7 @@ function adminGuardarInvitado(quien, data) {
   var nombre = String(data.nombre || "").trim().slice(0, MAX_NOMBRE);
   if (!nombre) throw new Error("falta el nombre");
   var pases = Math.max(1, Math.min(10, parseInt(data.pases, 10) || 1));
-  var tipo = data.tipo_invitacion === "ceremonia" ? "ceremonia" : "completa";
+  var tipo = tipoValido(data.tipo_invitacion);
   var grupo = String(data.grupo || "").trim().slice(0, 60);
   var prioridad = String(data.prioridad == null ? "" : data.prioridad).trim().slice(0, 10);
   var telefono = String(data.telefono || "").replace(/[^\d]/g, "").slice(0, 15);
@@ -1453,7 +1484,7 @@ function onOpen() {
 
 function prepararPanel() {
   var inv = requireSheet(SHEET_INVITADOS);
-  ["grupo", "prioridad", "telefono", "mesa"].forEach(function (c) { asegurarColumna(inv, c); });
+  ["grupo", "prioridad", "telefono", "mesa", "cancelable"].forEach(function (c) { asegurarColumna(inv, c); });
   var ap = getSheet(SHEET_APORTES);
   if (ap) asegurarColumna(ap, "estado");
   asegurarHoja(SHEET_MESAS, MESAS_COLUMNAS);
@@ -1569,7 +1600,7 @@ function reemplazarInvitados() {
     if (!(pases >= 1 && pases <= 10)) errores.push("fila " + (i + 2) + " (" + nombre + "): pases debe ser de 1 a 10");
     return {
       nombre: nombre, pases: pases,
-      tipo: c.tipo >= 0 && String(r[c.tipo]).trim().toLowerCase() === "ceremonia" ? "ceremonia" : "completa",
+      tipo: c.tipo >= 0 ? tipoValido(r[c.tipo]) : "completa",
       grupo: c.grupo >= 0 ? String(r[c.grupo] || "").trim() : "",
       prioridad: c.prioridad >= 0 ? r[c.prioridad] : "",
     };

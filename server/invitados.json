@@ -1,9 +1,10 @@
 {
-  "_comentario": "Lista de invitados de PRUEBA. Esta es la plantilla que luego va en la pestaña 'Invitados' del Google Sheet real (una fila por código, mismas 4 columnas). No es la lista real todavía. tipo_invitacion: 'completa' (ceremonia + recepción) o 'ceremonia' (solo ceremonia).",
+  "_comentario": "Lista de invitados de PRUEBA. Esta es la plantilla que luego va en la pestaña 'Invitados' del Google Sheet real (una fila por código, mismas 4 columnas). No es la lista real todavía. tipo_invitacion: 'completa' (ceremonia + recepción) 'ceremonia' (solo ceremonia) o 'significativa' (sabemos que no podrán venir).",
   "invitados": [
     { "codigo": "lucia-fernandez", "nombre": "Lucía Fernández", "acompanantes_permitidos": 1, "tipo_invitacion": "completa" },
     { "codigo": "familia-garcia", "nombre": "Familia García", "acompanantes_permitidos": 2, "tipo_invitacion": "completa" },
     { "codigo": "carlos-mendoza", "nombre": "Carlos Mendoza", "acompanantes_permitidos": 0, "tipo_invitacion": "ceremonia" },
-    { "codigo": "diego-torres", "nombre": "Diego Torres", "acompanantes_permitidos": 1, "tipo_invitacion": "ceremonia" }
+    { "codigo": "diego-torres", "nombre": "Diego Torres", "acompanantes_permitidos": 1, "tipo_invitacion": "ceremonia" },
+    { "codigo": "tia-rosa", "nombre": "Tía Rosa", "acompanantes_permitidos": 1, "tipo_invitacion": "significativa" }
   ]
 }

@@ -166,6 +166,7 @@ def admin_datos(quien):
             "tipo": g.get("tipo_invitacion", "completa"), "grupo": g.get("grupo", ""),
             "prioridad": "" if g.get("prioridad") is None else str(g.get("prioridad")),
             "telefono": e.get("telefono", ""), "mesa": e.get("mesa", ""), "duda": e.get("duda", ""),
+            "cancelable": bool(e.get("cancelable")),
             "abierto_en": a.get("abierto_en", ""), "ultima_apertura": a.get("ultima_apertura", ""),
             "aperturas": int(a.get("aperturas", 0)),
             "respuesta": {"asistencia": r.get("asistencia", ""), "num_asistentes": int(float(r.get("num_asistentes") or 0)),
@@ -361,7 +362,7 @@ class Handler(SimpleHTTPRequestHandler):
                 codigo = normalizar_codigo(data.get("codigo"))
                 if codigo not in guests:
                     return self._json(200, {"error": "ese invitado no existe"})
-                if data.get("mesa") and guests[codigo].get("tipo_invitacion") == "ceremonia":
+                if data.get("mesa") and guests[codigo].get("tipo_invitacion") in ("ceremonia", "significativa"):
                     return self._json(200, {"error": "invitación solo a la ceremonia: no lleva mesa"})
                 extra = _load_json(ADMIN_EXTRA_FILE, {})
                 antes = extra.get(codigo, {}).get("mesa", "")
@@ -379,6 +380,16 @@ class Handler(SimpleHTTPRequestHandler):
                 _save_json(ADMIN_EXTRA_FILE, extra)
                 registrar_historial(quien, codigo, guests[codigo]["nombre"], "marcó en duda" if marcar else "quitó la duda", "", "")
                 return self._json(200, {"ok": True, "duda": extra[codigo]["duda"]})
+            if accion == "marcarCancelable":
+                codigo = normalizar_codigo(data.get("codigo"))
+                if codigo not in guests:
+                    return self._json(200, {"error": "ese invitado no existe"})
+                marcar = data.get("cancelable") in (True, "true")
+                extra = _load_json(ADMIN_EXTRA_FILE, {})
+                extra.setdefault(codigo, {})["cancelable"] = marcar
+                _save_json(ADMIN_EXTRA_FILE, extra)
+                registrar_historial(quien, codigo, guests[codigo]["nombre"], "marcó como cancelable" if marcar else "quitó de cancelables", "", "")
+                return self._json(200, {"ok": True, "cancelable": marcar})
             if accion == "guardarMesas":
                 mesas = []
                 for m in (data.get("mesas") or [])[:200]:
@@ -414,7 +425,7 @@ class Handler(SimpleHTTPRequestHandler):
                 panel = _load_json(GUESTS_PANEL_FILE, {})
                 panel[codigo] = dict(antes or {}, codigo=codigo, nombre=nombre,
                                      acompanantes_permitidos=max(1, min(10, int(data.get("pases") or 1))) - 1,
-                                     tipo_invitacion="ceremonia" if data.get("tipo_invitacion") == "ceremonia" else "completa",
+                                     tipo_invitacion=data.get("tipo_invitacion") if data.get("tipo_invitacion") in ("ceremonia", "significativa") else "completa",
                                      grupo=str(data.get("grupo") or "").strip()[:60],
                                      prioridad=str(data.get("prioridad") or "").strip()[:10])
                 _save_json(GUESTS_PANEL_FILE, panel)

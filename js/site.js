@@ -201,7 +201,41 @@
       if (guest && guest.found && guest.tipo_invitacion !== "ceremonia") {
         document.body.classList.remove("solo-ceremonia");
       }
+      // "Significativa": sabemos que no podrán venir. Ven la invitación
+      // completa, pero sin regalos ni confirmación, y con las fotos.
+      if (esSignificativa(guest)) {
+        document.body.classList.add("significativa");
+        initGaleriaFiesta();
+      }
     });
+  }
+
+  function esSignificativa(guest) {
+    return !!(guest && guest.found && guest.tipo_invitacion === "significativa");
+  }
+
+  // Fotos de la fiesta (WEDDING.galeriaFiesta en config.js). Cada foto abre
+  // en grande en otra pestaña; sin fotos todavía, queda el aviso.
+  function initGaleriaFiesta() {
+    var fotos = (window.WEDDING && WEDDING.galeriaFiesta) || [];
+    var grid = document.querySelector("#fotos-grid");
+    var aviso = document.querySelector("#fotos-aviso");
+    if (!grid || !fotos.length) return;
+    fotos.forEach(function (src, i) {
+      var a = document.createElement("a");
+      a.href = src;
+      a.target = "_blank";
+      a.rel = "noopener";
+      var img = document.createElement("img");
+      img.src = src;
+      img.alt = "Foto " + (i + 1) + " de la boda";
+      img.loading = "lazy";
+      img.decoding = "async";
+      a.appendChild(img);
+      grid.appendChild(a);
+    });
+    grid.hidden = false;
+    if (aviso) aviso.textContent = "Gracias por acompañarnos con el corazón. Toca una foto para verla en grande.";
   }
 
   // Arma "1 pase reservado" / "3 pases reservados" + "la ceremonia" /
@@ -244,13 +278,16 @@
       var cuantos = document.createElement("b");
       cuantos.textContent = pases + (pases === 1 ? " pase" : " pases");
       frase.textContent = "";
-      frase.append("Tienes ", cuantos, (pases === 1 ? " reservado" : " reservados") + " para nuestra boda");
+      if (esSignificativa(guest)) frase.textContent = "Queremos que seas parte de nuestra boda";
+      else frase.append("Tienes ", cuantos, (pases === 1 ? " reservado" : " reservados") + " para nuestra boda");
       if (ready) ready.hidden = false;
       el.hidden = false;
 
       if (welcome) {
         // Los pases ya los dice el saludo de arriba: acá no se repiten.
-        welcome.textContent = "Estamos muy felices de poder invitarte. Te esperamos en " + info.evento + ".";
+        welcome.textContent = esSignificativa(guest)
+          ? "Sabemos que esta vez no podrás acompañarnos, pero queríamos que tuvieras tu invitación. Después de la boda compartiremos aquí las fotos para que vivas este día con nosotros."
+          : "Estamos muy felices de poder invitarte. Te esperamos en " + info.evento + ".";
         welcome.hidden = false;
       }
     });
@@ -321,10 +358,13 @@
         toCount.textContent = nPases;
         var toCountTxt = gate.querySelector("#envelope-to-count-txt");
         if (toCountTxt) toCountTxt.textContent = nPases === 1 ? "pase" : "pases";
+        // A quien no podrá venir no se le muestran pases reservados.
+        var toPases = gate.querySelector(".envelope-to-pases");
+        if (toPases) toPases.hidden = esSignificativa(guest);
         toBlock.hidden = false;
       }
       if (guestText) {
-        guestText.textContent = "Te esperamos en " + info.evento + ".";
+        guestText.textContent = esSignificativa(guest) ? "Con cariño, tu invitación a nuestra boda." : "Te esperamos en " + info.evento + ".";
         guestText.hidden = false;
       }
     });

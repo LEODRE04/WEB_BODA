@@ -111,6 +111,7 @@ h2 small { font-family: var(--sans); font-size: 12.5px; font-weight: 400; color:
 .is-no { background: var(--rojo); }
 .is-leido { background: var(--oro); }
 .is-duda { background: #5f7d9a; }
+.is-cancel { background: #a86b32; }
 .is-nada { background: color-mix(in srgb, #364c2f 18%, transparent); }
 .adm-leyenda { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13.5px; }
 .is-menos { background: color-mix(in srgb, var(--rojo) 35%, transparent); }
@@ -168,6 +169,12 @@ h2 small { font-family: var(--sans); font-size: 12.5px; font-weight: 400; color:
 .adm-inv-meta { font-size: 12.5px; color: var(--muted); }
 .adm-chip { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; color: #fff; white-space: nowrap; }
 .adm-chip.is-nada { color: var(--text); }
+.adm-chips { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.adm-cancelables { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; font-size: 14px; background: color-mix(in srgb, #a86b32 12%, transparent); }
+.adm-cancelables:hover { background: color-mix(in srgb, #a86b32 20%, transparent); }
+.adm-significativas { margin-top: 16px; }
+.adm-significativas p { margin: 8px 0 0; }
+.adm-significativas:hover { background: var(--accent-100); }
 .adm-inv-mesa { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
 .adm-inv-mesa select { min-height: 34px; max-width: 150px; }
 .adm-inv-acciones { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; }
@@ -178,7 +185,7 @@ h2 small { font-family: var(--sans); font-size: 12.5px; font-weight: 400; color:
      alineadas. Por debajo de 1180px las acciones bajan a su propia línea. */
   .adm-inv { grid-template-columns: minmax(0, 1fr) 140px 190px 540px; padding: 10px 14px; }
   .adm-inv .adm-chip { justify-self: start; }
-  .adm-inv-acciones { grid-column: auto; flex-wrap: nowrap; justify-content: flex-end; }
+  .adm-inv-acciones { grid-column: auto; flex-wrap: wrap; justify-content: flex-end; }
 }
 .adm-form-resp {
   grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center;

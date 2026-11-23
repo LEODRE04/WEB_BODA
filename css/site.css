@@ -1278,6 +1278,23 @@ body { background: var(--color-neutral-100); }
    propio de la recepción: su bloque de ubicación y demás detalles. */
 body.solo-ceremonia [data-reception-only] { display: none !important; }
 
+/* Invitación "significativa" (sabemos que no podrán venir): sin regalos
+   ni confirmación, y con la galería de fotos de la fiesta. La galería
+   está oculta por defecto y solo aparece con body.significativa. */
+[data-solo-significativa] { display: none !important; }
+body.significativa [data-solo-significativa] { display: revert !important; }
+body.significativa section[data-solo-significativa] { display: block !important; }
+body.significativa [data-sin-significativa] { display: none !important; }
+
+.fotos-fiesta { padding: 56px 44px; background: var(--color-bg); }
+.fotos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin-top: 24px; }
+.fotos-grid a { display: block; aspect-ratio: 1; overflow: hidden; border-radius: 10px; background: var(--color-neutral-100); }
+.fotos-grid img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s ease; }
+.fotos-grid a:hover img { transform: scale(1.04); }
+@media (max-width: 860px) {
+  .fotos-grid { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+}
+
 /* — botón flotante de WhatsApp: círculo con el ícono que se expande a
    pastilla al pasar el mouse (o al enfocarlo con teclado), revelando el
    texto. Reemplaza la pastilla fija anterior — se sentía más genérica/dura
@@ -1613,7 +1630,7 @@ body.solo-ceremonia [data-reception-only] { display: none !important; }
    también baja un poco: con la página ya larga, 56px entre secciones se
    sentía como un hueco. — */
 @media (max-width: 640px) {
-  .save-date, .welcome, .details, .gifts,
+  .save-date, .welcome, .details, .gifts, .fotos-fiesta,
   .dresscode-section, .rsvp, .faq, .prayer { padding: 44px 20px; }
 }
 
@@ -1743,6 +1760,9 @@ body.has-rsvp-bar .music-toggle { bottom: 88px; }
   body.has-rsvp-bar .music-toggle { bottom: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .rsvp-bar { animation: none; } }
+/* Las significativas no confirman: sin barra, sin su espacio abajo. */
+body.significativa.has-rsvp-bar { padding-bottom: 0; }
+body.significativa.has-rsvp-bar .music-toggle { bottom: 20px; }
 
 /* — celular: secciones a todo el ancho —
    En pantallas anchas cada sección es una tarjeta blanca flotante con

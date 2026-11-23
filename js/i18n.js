@@ -417,6 +417,15 @@
     "Para acompañarnos en nuestro día a día durante muchos años.": "To be part of our everyday life for many years.",
     "Para nuestras tardes de descanso y películas.": "For lazy afternoons and movie nights.",
     "Para celebrar juntos el comienzo de esta nueva etapa.": "To celebrate the start of this new chapter together.",
+    // invitación "significativa" (quienes no podrán venir) y fotos de la fiesta
+    "Fotos": "Photos",
+    "Fotos de la fiesta": "Party photos",
+    "Para que vivas este día con nosotros": "So you can share this day with us",
+    "Después de la boda subiremos aquí las fotos de la ceremonia y de la fiesta. Vuelve a abrir este mismo link para verlas.": "After the wedding we'll post the photos of the ceremony and the party here. Open this same link again to see them.",
+    "Gracias por acompañarnos con el corazón. Toca una foto para verla en grande.": "Thank you for being with us in spirit. Tap a photo to see it full size.",
+    "Queremos que seas parte de nuestra boda": "We want you to be part of our wedding",
+    "Sabemos que esta vez no podrás acompañarnos, pero queríamos que tuvieras tu invitación. Después de la boda compartiremos aquí las fotos para que vivas este día con nosotros.": "We know you won't be able to join us this time, but we wanted you to have your invitation. After the wedding we'll share the photos here so you can be part of this day with us.",
+    "Con cariño, tu invitación a nuestra boda.": "With love, your invitation to our wedding.",
     // saludo de la portada: site.js lo arma en tres pedazos ("Tienes ",
     // <b>2 pases</b>, " reservados para nuestra boda") y cada uno se
     // traduce por separado; los números van en PATRONES.
