@@ -1287,13 +1287,8 @@ body.significativa section[data-solo-significativa] { display: block !important;
 body.significativa [data-sin-significativa] { display: none !important; }
 
 .fotos-fiesta { padding: 56px 44px; background: var(--color-bg); }
-.fotos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin-top: 24px; }
-.fotos-grid a { display: block; aspect-ratio: 1; overflow: hidden; border-radius: 10px; background: var(--color-neutral-100); }
-.fotos-grid img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s ease; }
-.fotos-grid a:hover img { transform: scale(1.04); }
-@media (max-width: 860px) {
-  .fotos-grid { grid-template-columns: repeat(2, 1fr); gap: 6px; }
-}
+.fotos-cta { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 24px; }
+.fotos-nota { margin: 0; font-size: 14px; color: var(--color-text-soft); }
 
 /* — botón flotante de WhatsApp: círculo con el ícono que se expande a
    pastilla al pasar el mouse (o al enfocarlo con teclado), revelando el

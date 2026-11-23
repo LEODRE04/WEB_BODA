@@ -49,9 +49,9 @@ aperturas y mesas asignadas (eran de los códigos anteriores).
 - **Significativa** (`significativa`): para quienes sabemos que no podrán
   venir pero queremos que reciban la invitación. Ven todo (ceremonia y
   recepción) menos la mesa de regalos y la confirmación, y en su lugar una
-  sección **Fotos de la fiesta**. Las fotos se agregan en `js/config.js`
-  (`galeriaFiesta`, ver docs/FOTOS.md); mientras esté vacía dice que se
-  subirán después de la boda. En el panel no cuentan en los totales de
+  sección **Fotos de la fiesta** con un botón "Ver las fotos". Abre el
+  link del álbum que se pone en `js/config.js` (`fotosFiestaUrl`); mientras
+  esté vacío, el botón sale apagado con "Disponible después de la boda". En el panel no cuentan en los totales de
   ceremonia ni recepción: tienen su propio cuadro en el Resumen.
 
 ## Cancelables

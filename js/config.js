@@ -77,14 +77,11 @@ window.WEDDING = {
     bcp: { titular: "Krisli Heidinger", dolares: "19394831562154", cci: "00219319483156215419" },
   },
 
-  // Fotos de la fiesta que ven las invitaciones "significativas" (las de
-  // quienes sabemos que no podrán venir). Copia las fotos a img/fiesta/
-  // (comprimidas, ver docs/FOTOS.md) y lista aquí sus rutas en orden.
-  // Mientras esté vacía, la sección muestra "después de la boda subiremos
-  // aquí las fotos".
-  galeriaFiesta: [
-    // "img/fiesta/01.jpg",
-  ],
+  // Link al álbum con las fotos de la fiesta (Google Photos, Drive…) que
+  // ven las invitaciones "significativas" (quienes sabemos que no podrán
+  // venir). Vacío = el botón "Ver las fotos" sale apagado con "Disponible
+  // después de la boda".
+  fotosFiestaUrl: "",
 
   // Lo mismo que dice la sección "Código de vestimenta" de index.html —
   // acá vive aparte porque el pase en PDF (js/pase.js) usa el title como

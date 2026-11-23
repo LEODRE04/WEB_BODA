@@ -214,28 +214,21 @@
     return !!(guest && guest.found && guest.tipo_invitacion === "significativa");
   }
 
-  // Fotos de la fiesta (WEDDING.galeriaFiesta en config.js). Cada foto abre
-  // en grande en otra pestaña; sin fotos todavía, queda el aviso.
+  // Botón "Ver las fotos": abre el álbum de WEDDING.fotosFiestaUrl
+  // (config.js). Sin link todavía, queda apagado (aria-disabled, sin href).
   function initGaleriaFiesta() {
-    var fotos = (window.WEDDING && WEDDING.galeriaFiesta) || [];
-    var grid = document.querySelector("#fotos-grid");
+    var url = window.WEDDING && WEDDING.fotosFiestaUrl;
+    var link = document.querySelector("#fotos-link");
+    if (!link || !url) return;
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.removeAttribute("role");
+    link.removeAttribute("aria-disabled");
     var aviso = document.querySelector("#fotos-aviso");
-    if (!grid || !fotos.length) return;
-    fotos.forEach(function (src, i) {
-      var a = document.createElement("a");
-      a.href = src;
-      a.target = "_blank";
-      a.rel = "noopener";
-      var img = document.createElement("img");
-      img.src = src;
-      img.alt = "Foto " + (i + 1) + " de la boda";
-      img.loading = "lazy";
-      img.decoding = "async";
-      a.appendChild(img);
-      grid.appendChild(a);
-    });
-    grid.hidden = false;
-    if (aviso) aviso.textContent = "Gracias por acompañarnos con el corazón. Toca una foto para verla en grande.";
+    if (aviso) aviso.textContent = "Gracias por acompañarnos con el corazón. Aquí están las fotos de la ceremonia y de la fiesta.";
+    var nota = document.querySelector("#fotos-nota");
+    if (nota) nota.hidden = true;
   }
 
   // Arma "1 pase reservado" / "3 pases reservados" + "la ceremonia" /

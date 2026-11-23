@@ -29,7 +29,7 @@ fotos directamente en el HTML siguiendo el mismo patrón `<div class="photo">`.
 
 ## Fotos de la fiesta (invitaciones significativas)
 
-Después de la boda: comprime las fotos con el mismo comando `sips` a
-`img/fiesta/01.jpg`, `02.jpg`… y agrega sus rutas en `galeriaFiesta`
-(`js/config.js`), subiendo el `?v=` de config.js en index.html. Solo las
-ven las invitaciones de tipo `significativa`.
+Después de la boda: sube las fotos a un álbum compartido (Google Photos,
+Drive…), pega el link en `fotosFiestaUrl` (`js/config.js`) y sube el `?v=`
+de config.js en index.html. El botón "Ver las fotos" se activa solo. Solo
+lo ven las invitaciones de tipo `significativa`.
