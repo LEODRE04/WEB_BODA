@@ -1,37 +1,464 @@
 [
   {
-    "id": "vajilla-seis",
-    "nombre": "Vajilla para seis",
+    "id": "cubiertos",
+    "nombre": "Set de Cubiertos",
     "descripcion": "Para las cenas de los domingos con toda la familia.",
-    "foto_url": "",
-    "precio": 540
+    "foto_url": "img/regalo-cubiertos.jpg",
+    "precio": 150
   },
   {
-    "id": "batidora-pie",
-    "nombre": "Batidora de pie",
+    "id": "cafetera",
+    "nombre": "Cafetera",
     "descripcion": "Para los postres que André prometió aprender a hacer.",
-    "foto_url": "",
-    "precio": 890
+    "foto_url": "img/regalo-cafetera.jpg",
+    "precio": 300
   },
   {
     "id": "juego-ollas",
     "nombre": "Juego de ollas",
-    "descripcion": "Las de toda la vida, que duran años.",
-    "foto_url": "",
-    "precio": 760
+    "descripcion": "Para las recetas de siempre que queremos seguir cocinando.",
+    "foto_url": "img/regalo-ollas.jpg",
+    "precio": 250
   },
   {
     "id": "sillas-comedor",
     "nombre": "Sillas para el comedor",
-    "descripcion": "Para que nadie se quede parado cuando hay visita.",
-    "foto_url": "",
-    "precio": 480
+    "descripcion": "Para recibir a la familia y amigos en casa.",
+    "foto_url": "img/regalo-sillas.jpg",
+    "precio": 550
   },
   {
     "id": "luna-de-miel",
-    "nombre": "Noche de luna de miel",
-    "descripcion": "Un aporte para la primera noche de casados.",
-    "foto_url": "",
-    "precio": 600
+    "nombre": "Set de cama",
+    "descripcion": "Para las noches tranquilas en nuestro nuevo hogar.",
+    "foto_url": "img/regalo-cama.jpg",
+    "precio": 450
+  },
+  {
+    "id": "vajilla",
+    "nombre": "Set de vajilla",
+    "descripcion": "Para servir cada comida que compartamos en casa.",
+    "foto_url": "img/regalo-vajilla-foto.jpg",
+    "precio": 300
+  },
+  {
+    "id": "cocina",
+    "nombre": "Cocina",
+    "descripcion": "Para preparar juntos muchas comidas por venir.",
+    "foto_url": "img/regalo-cocina.jpg",
+    "precio": 850
+  },
+  {
+    "id": "lavadora",
+    "nombre": "Lavadora",
+    "descripcion": "Para hacernos un poco más fácil el día a día.",
+    "foto_url": "img/regalo-lavadora.jpg",
+    "precio": 0
+  },
+  {
+    "id": "microondas",
+    "nombre": "Microondas",
+    "descripcion": "Para las cenas rápidas de los días más ocupados.",
+    "foto_url": "img/regalo-microondas.jpg",
+    "precio": 300
+  },
+  {
+    "id": "refrigeradora",
+    "nombre": "Refrigeradora",
+    "descripcion": "Para acompañarnos en nuestro día a día durante muchos años.",
+    "foto_url": "img/regalo-refrigeradora.jpg",
+    "precio": 0
+  },
+  {
+    "id": "sillón",
+    "nombre": "Sillón",
+    "descripcion": "Para nuestras tardes de descanso y películas.",
+    "foto_url": "img/regalo-sillon.jpg",
+    "precio": 0
+  },
+  {
+    "id": "luna de miel",
+    "nombre": "Luna de miel",
+    "descripcion": "Para celebrar juntos el comienzo de esta nueva etapa.",
+    "foto_url": "img/regalo-luna-de-miel-2.jpg",
+    "precio": 0
+  },
+  {
+    "id": "mesa-comedor",
+    "nombre": "Mesa de comedor",
+    "descripcion": "",
+    "foto_url": "img/regalo-mesa-comedor.jpg",
+    "precio": 0
+  },
+  {
+    "id": "set-sartenes",
+    "nombre": "Set de sartenes",
+    "descripcion": "",
+    "foto_url": "img/regalo-sartenes.jpg",
+    "precio": 280
+  },
+  {
+    "id": "licuadora",
+    "nombre": "Licuadora",
+    "descripcion": "",
+    "foto_url": "img/regalo-licuadora.jpg",
+    "precio": 250
+  },
+  {
+    "id": "hervidor",
+    "nombre": "Hervidor eléctrico",
+    "descripcion": "",
+    "foto_url": "img/regalo-hervidor.jpg",
+    "precio": 150
+  },
+  {
+    "id": "batidora",
+    "nombre": "Escritorio",
+    "descripcion": "",
+    "foto_url": "img/regalo-escritorio.jpg",
+    "precio": 1000
+  },
+  {
+    "id": "aspiradora",
+    "nombre": "Aspiradora",
+    "descripcion": "",
+    "foto_url": "img/regalo-aspiradora.jpg",
+    "precio": 500
+  },
+  {
+    "id": "televisor",
+    "nombre": "Televisor",
+    "descripcion": "",
+    "foto_url": "img/regalo-televisor.jpg",
+    "precio": 0
+  },
+  {
+    "id": "set-toallas",
+    "nombre": "Set de toallas",
+    "descripcion": "",
+    "foto_url": "img/regalo-toallas.jpg",
+    "precio": 200
+  },
+  {
+    "id": "copas-vasos",
+    "nombre": "Juego de copas y vasos",
+    "descripcion": "",
+    "foto_url": "img/regalo-copas.jpg",
+    "precio": 180
+  },
+  {
+    "id": "canasta",
+    "nombre": "Canasta",
+    "descripcion": "",
+    "foto_url": "img/regalo-canasta.jpg",
+    "precio": 60
+  },
+  {
+    "id": "reloj-pared",
+    "nombre": "Reloj de pared",
+    "descripcion": "",
+    "foto_url": "img/regalo-reloj-pared.jpg",
+    "precio": 72
+  },
+  {
+    "id": "set-bano",
+    "nombre": "Set de baño",
+    "descripcion": "",
+    "foto_url": "img/regalo-set-bano.jpg",
+    "precio": 72
+  },
+  {
+    "id": "cortina-bano",
+    "nombre": "Cortina de baño",
+    "descripcion": "",
+    "foto_url": "img/regalo-cortina-bano.jpg",
+    "precio": 72
+  },
+  {
+    "id": "florero",
+    "nombre": "Florero",
+    "descripcion": "",
+    "foto_url": "img/regalo-florero.jpg",
+    "precio": 88
+  },
+  {
+    "id": "jarra-vidrio",
+    "nombre": "Jarra de vidrio",
+    "descripcion": "",
+    "foto_url": "img/regalo-jarra-vidrio.jpg",
+    "precio": 100
+  },
+  {
+    "id": "canasta-ropa",
+    "nombre": "Canasta para ropa",
+    "descripcion": "",
+    "foto_url": "img/regalo-canasta-ropa.jpg",
+    "precio": 100
+  },
+  {
+    "id": "espejo-circular",
+    "nombre": "Espejo circular",
+    "descripcion": "",
+    "foto_url": "img/regalo-espejo-circular.jpg",
+    "precio": 104
+  },
+  {
+    "id": "lampara-pared",
+    "nombre": "Lámpara de pared",
+    "descripcion": "",
+    "foto_url": "img/regalo-lampara-pared.jpg",
+    "precio": 112
+  },
+  {
+    "id": "posavasos",
+    "nombre": "Posavasos",
+    "descripcion": "",
+    "foto_url": "img/regalo-posavasos.jpg",
+    "precio": 120
+  },
+  {
+    "id": "tabla-picar",
+    "nombre": "Tabla de picar",
+    "descripcion": "",
+    "foto_url": "img/regalo-tabla-picar.jpg",
+    "precio": 128
+  },
+  {
+    "id": "tazas-cafe",
+    "nombre": "Tazas de café",
+    "descripcion": "",
+    "foto_url": "img/regalo-tazas-cafe.jpg",
+    "precio": 128
+  },
+  {
+    "id": "sandwichera",
+    "nombre": "Sandwichera",
+    "descripcion": "",
+    "foto_url": "img/regalo-sandwichera.jpg",
+    "precio": 140
+  },
+  {
+    "id": "individuales",
+    "nombre": "Individuales",
+    "descripcion": "",
+    "foto_url": "img/regalo-individuales.jpg",
+    "precio": 140
+  },
+  {
+    "id": "lampara-mesa",
+    "nombre": "Lámpara de noche",
+    "descripcion": "",
+    "foto_url": "img/regalo-lampara-mesa.jpg",
+    "precio": 140
+  },
+  {
+    "id": "lampara-pie",
+    "nombre": "Lámpara de pie",
+    "descripcion": "",
+    "foto_url": "img/regalo-lampara-pie.jpg",
+    "precio": 140
+  },
+  {
+    "id": "almohadas",
+    "nombre": "Set de almohadas",
+    "descripcion": "",
+    "foto_url": "img/regalo-almohadas.jpg",
+    "precio": 144
+  },
+  {
+    "id": "plancha",
+    "nombre": "Plancha",
+    "descripcion": "",
+    "foto_url": "img/regalo-plancha.jpg",
+    "precio": 144
+  },
+  {
+    "id": "cafetera-italiana",
+    "nombre": "Cafetera italiana",
+    "descripcion": "",
+    "foto_url": "img/regalo-cafetera-italiana.jpg",
+    "precio": 152
+  },
+  {
+    "id": "ensaladera",
+    "nombre": "Ensaladera",
+    "descripcion": "",
+    "foto_url": "img/regalo-ensaladera.jpg",
+    "precio": 152
+  },
+  {
+    "id": "utensilios-madera",
+    "nombre": "Utensilios de cocina",
+    "descripcion": "",
+    "foto_url": "img/regalo-utensilios-madera.jpg",
+    "precio": 160
+  },
+  {
+    "id": "cubrecama-gris",
+    "nombre": "Cubrecama",
+    "descripcion": "",
+    "foto_url": "img/regalo-cubrecama-gris.jpg",
+    "precio": 168
+  },
+  {
+    "id": "espejo-rustico",
+    "nombre": "Espejo rústico",
+    "descripcion": "",
+    "foto_url": "img/regalo-espejo-rustico.jpg",
+    "precio": 168
+  },
+  {
+    "id": "batidora-manual",
+    "nombre": "Batidora de mano",
+    "descripcion": "",
+    "foto_url": "img/regalo-batidora-manual.jpg",
+    "precio": 172
+  },
+  {
+    "id": "cuadro-foto",
+    "nombre": "Cuadro",
+    "descripcion": "",
+    "foto_url": "img/regalo-cuadro-foto.jpg",
+    "precio": 180
+  },
+  {
+    "id": "sarten-parrilla",
+    "nombre": "Sartén tipo parrilla",
+    "descripcion": "",
+    "foto_url": "img/regalo-sarten-parrilla.jpg",
+    "precio": 200
+  },
+  {
+    "id": "olla-arrocera",
+    "nombre": "Olla arrocera",
+    "descripcion": "",
+    "foto_url": "img/regalo-olla-arrocera.jpg",
+    "precio": 200
+  },
+  {
+    "id": "pastaiola",
+    "nombre": "Pastaiola",
+    "descripcion": "",
+    "foto_url": "img/regalo-pastaiola.jpg",
+    "precio": 200
+  },
+  {
+    "id": "sarten-hierro",
+    "nombre": "Sartén de hierro",
+    "descripcion": "",
+    "foto_url": "img/regalo-sarten-hierro.jpg",
+    "precio": 200
+  },
+  {
+    "id": "tostadora",
+    "nombre": "Tostadora",
+    "descripcion": "",
+    "foto_url": "img/regalo-tostadora.jpg",
+    "precio": 220
+  },
+  {
+    "id": "sabanas",
+    "nombre": "Juego de sábanas",
+    "descripcion": "",
+    "foto_url": "img/regalo-sabanas.jpg",
+    "precio": 220
+  },
+  {
+    "id": "banco-pie-cama",
+    "nombre": "Banco pie de cama",
+    "descripcion": "",
+    "foto_url": "img/regalo-banco-pie-cama.jpg",
+    "precio": 220
+  },
+  {
+    "id": "funda-duvet",
+    "nombre": "Funda de duvet",
+    "descripcion": "",
+    "foto_url": "img/regalo-funda-duvet.jpg",
+    "precio": 232
+  },
+  {
+    "id": "cuchillos",
+    "nombre": "Set de cuchillos",
+    "descripcion": "",
+    "foto_url": "img/regalo-cuchillos.jpg",
+    "precio": 240
+  },
+  {
+    "id": "cortinas-blackout",
+    "nombre": "Cortinas blackout",
+    "descripcion": "",
+    "foto_url": "img/regalo-cortinas-blackout.jpg",
+    "precio": 240
+  },
+  {
+    "id": "aspiradora-robot",
+    "nombre": "Aspiradora robot",
+    "descripcion": "",
+    "foto_url": "img/regalo-aspiradora-robot.jpg",
+    "precio": 240
+  },
+  {
+    "id": "batas",
+    "nombre": "Batas de baño",
+    "descripcion": "",
+    "foto_url": "img/regalo-batas.jpg",
+    "precio": 240
+  },
+  {
+    "id": "manta-blanca",
+    "nombre": "Manta para cama",
+    "descripcion": "",
+    "foto_url": "img/regalo-manta-blanca.jpg",
+    "precio": 284
+  },
+  {
+    "id": "extractor",
+    "nombre": "Extractor de jugos",
+    "descripcion": "",
+    "foto_url": "img/regalo-extractor.jpg",
+    "precio": 300
+  },
+  {
+    "id": "plumon",
+    "nombre": "Plumón",
+    "descripcion": "",
+    "foto_url": "img/regalo-plumon.jpg",
+    "precio": 300
+  },
+  {
+    "id": "parlante",
+    "nombre": "Parlante",
+    "descripcion": "",
+    "foto_url": "img/regalo-parlante.jpg",
+    "precio": 300
+  },
+  {
+    "id": "estufa",
+    "nombre": "Estufa eléctrica",
+    "descripcion": "",
+    "foto_url": "img/regalo-estufa.jpg",
+    "precio": 320
+  },
+  {
+    "id": "freidora-aire",
+    "nombre": "Freidora de aire",
+    "descripcion": "",
+    "foto_url": "img/regalo-freidora-aire.jpg",
+    "precio": 360
+  },
+  {
+    "id": "horno",
+    "nombre": "Horno eléctrico",
+    "descripcion": "",
+    "foto_url": "img/regalo-horno.jpg",
+    "precio": 400
+  },
+  {
+    "id": "deshumedecedor",
+    "nombre": "Deshumedecedor",
+    "descripcion": "",
+    "foto_url": "img/regalo-deshumedecedor.jpg",
+    "precio": 480
   }
 ]

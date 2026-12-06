@@ -351,7 +351,12 @@
     bar.appendChild(fill);
     var label = document.createElement("p");
     label.className = "gift-progress-label";
-    label.textContent = falta <= 0
+    // Precio 0 en la hoja = aporte libre: sin meta, así que nunca se
+    // completa y la barra no tiene sentido.
+    if (!(g.precio > 0)) {
+      bar.hidden = true;
+      label.textContent = g.recaudado > 0 ? money(g.recaudado) + " reunidos" : "Cualquier monto suma";
+    } else label.textContent = falta <= 0
       ? "Ya está completo — ¡gracias!"
       : money(g.recaudado) + " reunidos de " + money(g.precio);
     wrap.appendChild(bar);
@@ -585,7 +590,7 @@
 
         var price = document.createElement("div");
         price.className = "gift-card-price";
-        price.textContent = money(g.precio);
+        price.textContent = g.precio > 0 ? money(g.precio) : "Aporte libre";
         card.appendChild(price);
 
         card.appendChild(progressNode(g));
@@ -715,7 +720,7 @@
       pickedProgressEl.innerHTML = "";
       pickedProgressEl.appendChild(progressNode(g));
 
-      var falta = Math.max(1, Math.round(g.precio - g.recaudado));
+      var falta = g.precio > 0 ? Math.max(1, Math.round(g.precio - g.recaudado)) : 0;
       initSlider(falta);
       errorEl.hidden = true;
       checkComplete();
@@ -764,6 +769,7 @@
     var MONTOS_FIJOS_HASTA = 1000;
 
     function montosSugeridos(falta) {
+      if (!(falta > 0)) return [50, 100, 200, 500];
       var candidatos;
       if (falta >= MONTOS_FIJOS_HASTA) {
         candidatos = [
@@ -822,14 +828,15 @@
       // Sin mínimo: la explicación de la lista dice que no lo hay, y antes
       // un S/ 3 se cambiaba solo a S/ 10.
       var min = 1;
-      var max = Math.max(min, falta);
+      // falta 0 = aporte libre: sin tope (el backend tampoco lo pone).
+      var max = falta > 0 ? falta : 99999;
       montoNumInput.min = min;
       montoNumInput.max = max;
       // Arranca vacío: antes venía con lo que falta para completarlo, y
       // quien solo escribía su nombre y enviaba daba el regalo por completo
       // sin haber decidido cuánto aportar.
       montoNumInput.value = "";
-      renderMontos(max);
+      renderMontos(falta);
     }
 
     // Aviso "con esto completas el regalo" cuando el monto ingresado
@@ -863,13 +870,14 @@
     });
 
     // Primero lo que todavía se puede regalar, después lo completo; y
-    // dentro de cada grupo, de menor a mayor precio. Antes era solo por
-    // precio, y como los regalos baratos son los primeros en completarse,
-    // la lista arrancaba justo con lo que ya no se podía elegir.
-    function ordenarPorPrecio(lista) {
+    // dentro de cada grupo, en orden al azar. El sorteo se guarda por id
+    // para que la lista no se baraje de nuevo al recargarla tras un aporte.
+    var azar = {};
+    function ordenar(lista) {
       var completo = function (g) { return g.precio > 0 && g.recaudado >= g.precio ? 1 : 0; };
+      lista.forEach(function (g) { if (!(g.id in azar)) azar[g.id] = Math.random(); });
       return lista.slice().sort(function (a, b) {
-        return completo(a) - completo(b) || a.precio - b.precio;
+        return completo(a) - completo(b) || azar[a.id] - azar[b.id];
       });
     }
 
@@ -885,7 +893,7 @@
         .then(function (r) { return r.json(); })
         .then(function (body) {
           errorDeCarga = false;
-          regalos = ordenarPorPrecio((body && Array.isArray(body.regalos)) ? body.regalos : []);
+          regalos = ordenar((body && Array.isArray(body.regalos)) ? body.regalos : []);
           renderGrid();
         })
         .catch(function (err) {
