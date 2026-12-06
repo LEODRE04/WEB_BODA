@@ -559,6 +559,16 @@ body { background: var(--color-neutral-100); }
   display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 14px; margin: 0 0 30px;
 }
+/* En celular, dos columnas con foto cuadrada: en una sola columna, con más
+   de 50 regalos, la lista se hacía eterna. */
+@media (max-width: 560px) {
+  .gift-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .gift-grid .gift-card { padding: 12px 12px 12px; border-radius: 20px; }
+  .gift-grid .gift-card-name { font-size: 14px; line-height: 1.25; }
+  .gift-grid .gift-card-photo { border-radius: 12px; }
+  .gift-grid .gift-card-price { font-size: 17px; }
+  .gift-grid .gift-progress-label { font-size: 12px; }
+}
 /* Filtro de la mesa de regalos: tres pastillas, la elegida en verde. */
 /* Las tres entran en una fila en un celular de 360px: con 16px de relleno
    "Todos" bajaba sola a una segunda línea. */
@@ -606,8 +616,10 @@ body { background: var(--color-neutral-100); }
 @keyframes gift-flash { 0%, 100% { box-shadow: none; } 25% { box-shadow: 0 0 0 4px var(--color-accent-200); } }
 .gift-card.is-flash { animation: gift-flash 1s ease; }
 .gift-card-name { font-size: 15.5px; font-weight: 600; }
+/* Proporción y no alto fijo: con 90px de alto, en celular la caja medía
+   310x90 y las fotos cuadradas de producto salían cortadas. */
 .gift-card-photo {
-  height: 90px; border-radius: 16px; margin: 6px 0 2px; overflow: hidden;
+  aspect-ratio: 1 / 1; border-radius: 16px; margin: 6px 0 2px; overflow: hidden;
   background: var(--color-accent-2-200);
 }
 .gift-card-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }

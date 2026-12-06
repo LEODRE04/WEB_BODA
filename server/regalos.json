@@ -95,7 +95,7 @@
     "nombre": "Set de sartenes",
     "descripcion": "",
     "foto_url": "img/regalo-sartenes.jpg",
-    "precio": 280
+    "precio": 130
   },
   {
     "id": "licuadora",
@@ -123,7 +123,7 @@
     "nombre": "Aspiradora",
     "descripcion": "",
     "foto_url": "img/regalo-aspiradora.jpg",
-    "precio": 500
+    "precio": 380
   },
   {
     "id": "televisor",
@@ -147,18 +147,11 @@
     "precio": 180
   },
   {
-    "id": "canasta",
-    "nombre": "Canasta",
-    "descripcion": "",
-    "foto_url": "img/regalo-canasta.jpg",
-    "precio": 60
-  },
-  {
     "id": "reloj-pared",
     "nombre": "Reloj de pared",
     "descripcion": "",
     "foto_url": "img/regalo-reloj-pared.jpg",
-    "precio": 72
+    "precio": 70
   },
   {
     "id": "set-bano",
@@ -168,25 +161,11 @@
     "precio": 72
   },
   {
-    "id": "cortina-bano",
-    "nombre": "Cortina de baño",
-    "descripcion": "",
-    "foto_url": "img/regalo-cortina-bano.jpg",
-    "precio": 72
-  },
-  {
     "id": "florero",
     "nombre": "Florero",
     "descripcion": "",
     "foto_url": "img/regalo-florero.jpg",
     "precio": 88
-  },
-  {
-    "id": "jarra-vidrio",
-    "nombre": "Jarra de vidrio",
-    "descripcion": "",
-    "foto_url": "img/regalo-jarra-vidrio.jpg",
-    "precio": 100
   },
   {
     "id": "canasta-ropa",
@@ -208,13 +187,6 @@
     "descripcion": "",
     "foto_url": "img/regalo-lampara-pared.jpg",
     "precio": 112
-  },
-  {
-    "id": "posavasos",
-    "nombre": "Posavasos",
-    "descripcion": "",
-    "foto_url": "img/regalo-posavasos.jpg",
-    "precio": 120
   },
   {
     "id": "tabla-picar",
@@ -277,14 +249,7 @@
     "nombre": "Cafetera italiana",
     "descripcion": "",
     "foto_url": "img/regalo-cafetera-italiana.jpg",
-    "precio": 152
-  },
-  {
-    "id": "ensaladera",
-    "nombre": "Ensaladera",
-    "descripcion": "",
-    "foto_url": "img/regalo-ensaladera.jpg",
-    "precio": 152
+    "precio": 90
   },
   {
     "id": "utensilios-madera",
@@ -298,7 +263,7 @@
     "nombre": "Cubrecama",
     "descripcion": "",
     "foto_url": "img/regalo-cubrecama-gris.jpg",
-    "precio": 168
+    "precio": 170
   },
   {
     "id": "espejo-rustico",
@@ -312,14 +277,7 @@
     "nombre": "Batidora de mano",
     "descripcion": "",
     "foto_url": "img/regalo-batidora-manual.jpg",
-    "precio": 172
-  },
-  {
-    "id": "cuadro-foto",
-    "nombre": "Cuadro",
-    "descripcion": "",
-    "foto_url": "img/regalo-cuadro-foto.jpg",
-    "precio": 180
+    "precio": 95
   },
   {
     "id": "sarten-parrilla",
@@ -336,25 +294,18 @@
     "precio": 200
   },
   {
-    "id": "pastaiola",
-    "nombre": "Pastaiola",
-    "descripcion": "",
-    "foto_url": "img/regalo-pastaiola.jpg",
-    "precio": 200
-  },
-  {
     "id": "sarten-hierro",
     "nombre": "Sartén de hierro",
     "descripcion": "",
     "foto_url": "img/regalo-sarten-hierro.jpg",
-    "precio": 200
+    "precio": 120
   },
   {
     "id": "tostadora",
     "nombre": "Tostadora",
     "descripcion": "",
     "foto_url": "img/regalo-tostadora.jpg",
-    "precio": 220
+    "precio": 130
   },
   {
     "id": "sabanas",
@@ -371,20 +322,6 @@
     "precio": 220
   },
   {
-    "id": "funda-duvet",
-    "nombre": "Funda de duvet",
-    "descripcion": "",
-    "foto_url": "img/regalo-funda-duvet.jpg",
-    "precio": 232
-  },
-  {
-    "id": "cuchillos",
-    "nombre": "Set de cuchillos",
-    "descripcion": "",
-    "foto_url": "img/regalo-cuchillos.jpg",
-    "precio": 240
-  },
-  {
     "id": "cortinas-blackout",
     "nombre": "Cortinas blackout",
     "descripcion": "",
@@ -399,32 +336,11 @@
     "precio": 240
   },
   {
-    "id": "batas",
-    "nombre": "Batas de baño",
-    "descripcion": "",
-    "foto_url": "img/regalo-batas.jpg",
-    "precio": 240
-  },
-  {
-    "id": "manta-blanca",
-    "nombre": "Manta para cama",
-    "descripcion": "",
-    "foto_url": "img/regalo-manta-blanca.jpg",
-    "precio": 284
-  },
-  {
     "id": "extractor",
     "nombre": "Extractor de jugos",
     "descripcion": "",
     "foto_url": "img/regalo-extractor.jpg",
-    "precio": 300
-  },
-  {
-    "id": "plumon",
-    "nombre": "Plumón",
-    "descripcion": "",
-    "foto_url": "img/regalo-plumon.jpg",
-    "precio": 300
+    "precio": 120
   },
   {
     "id": "parlante",
@@ -432,13 +348,6 @@
     "descripcion": "",
     "foto_url": "img/regalo-parlante.jpg",
     "precio": 300
-  },
-  {
-    "id": "estufa",
-    "nombre": "Estufa eléctrica",
-    "descripcion": "",
-    "foto_url": "img/regalo-estufa.jpg",
-    "precio": 320
   },
   {
     "id": "freidora-aire",
@@ -460,5 +369,12 @@
     "descripcion": "",
     "foto_url": "img/regalo-deshumedecedor.jpg",
     "precio": 480
+  },
+  {
+    "id": "ventilador",
+    "nombre": "Ventilador",
+    "descripcion": "",
+    "foto_url": "img/regalo-ventilador.jpg",
+    "precio": 200
   }
 ]

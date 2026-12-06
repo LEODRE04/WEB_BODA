@@ -452,6 +452,7 @@
     "Freidora de aire": "Air fryer",
     "Horno eléctrico": "Electric oven",
     "Deshumedecedor": "Dehumidifier",
+    "Ventilador": "Fan",
     "Para las cenas de los domingos con toda la familia.": "For Sunday dinners with the whole family.",
     "Para los postres que André prometió aprender a hacer.": "For the desserts André promised to learn to make.",
     "Para las recetas de siempre que queremos seguir cocinando.": "For the family recipes we want to keep cooking.",
