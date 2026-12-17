@@ -57,9 +57,9 @@ window.WEDDING = {
   },
 
   rsvp: {
-    deadlineISO: "2026-12-15",
-    deadlineLabel: "15 de diciembre de 2026",
-    editUntilLabel: "15 de diciembre",
+    deadlineISO: "2026-12-26",
+    deadlineLabel: "26 de diciembre de 2026",
+    editUntilLabel: "26 de diciembre",
     whatsapp: "51992770777", // sin '+' ni espacios — se arma el link solo
     whatsappMessage: "¡Hola! Tengo una consulta sobre la boda de André y Krisli 💍",
 
