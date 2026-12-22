@@ -1,0 +1,26 @@
+# Backend de los retos de la fiesta (retos.html): Cloudflare Worker +
+# R2 (fotos y videos) + D1 (quién subió qué). Ver worker/README.md.
+name = "boda-fiesta"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Orígenes que pueden llamar a la API (la web en Vercel y local).
+ORIGENES = "https://boda-andre-krisli.vercel.app,http://localhost:5177,http://127.0.0.1:5177"
+MAX_POR_PERSONA = "5"
+MAX_FOTO_MB = "20"
+MAX_VIDEO_MB = "60"
+MAX_VIDEO_SEG = "15"
+# Tope de todo el balde, para no salir nunca de los 10 GB gratis de R2.
+TOPE_TOTAL_GB = "9.5"
+# La clave del panel/galería (ADMIN_KEY) NO va acá: es un secreto.
+#   npx wrangler secret put ADMIN_KEY
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "boda-fiesta"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "boda-fiesta"
+database_id = "PENDIENTE"   # lo da `npx wrangler d1 create boda-fiesta`

@@ -82,6 +82,16 @@ window.WEDDING = {
   // después de la boda".
   fotosFiestaUrl: "",
 
+  // Retos de la fiesta (retos.html, el QR de las mesas). apiUrl = la URL
+  // del Worker de worker/ (Cloudflare), sin "/" al final; en local
+  // (localhost) se usa sola http://localhost:8787. driveUrl = carpeta de
+  // Drive (compartida con permiso de edición) para quien quiera subir más
+  // de lo que permite la página; vacío = no se muestra.
+  fiesta: {
+    apiUrl: "",
+    driveUrl: "",
+  },
+
   // Lo mismo que dice la sección "Código de vestimenta" de index.html —
   // acá vive aparte porque el pase en PDF (js/pase.js) usa el title como
   // etiqueta corta. Si cambia uno, cambiar el otro.
