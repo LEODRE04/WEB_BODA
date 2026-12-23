@@ -5,7 +5,8 @@
 //   GET    /api/config                 categorías de la ruleta y límites
 //   POST   /api/inicio   {id, nombre}  registra o renombra
 //   GET    /api/estado?id=             sus retos y lo que ya subió
-//   POST   /api/girar    {id}          le asigna el siguiente reto (máx. 2)
+//   POST   /api/girar    {id}          le reparte sus 2 retos de una vez (no pide nombre:
+//                                       el nombre se pide al subir la primera foto)
 //   PUT    /api/subir?id=&reto=&tipo=  cuerpo = el archivo
 //   PUT    /api/mini/:archivo?id=      miniatura de una foto suya (JPEG chico)
 //   GET    /api/mio/:archivo?id=[&mini=1]  ver un archivo suyo
@@ -194,22 +195,30 @@ async function estado(env, id) {
 // prefiriendo una categoría distinta a la que ya tiene. Entre empates, al
 // azar.
 async function girar(env, id) {
+  // Sin nombre todavía: se registra vacío y se pide al subir.
+  await env.DB.prepare("INSERT INTO invitados (id, nombre, creado) VALUES (?1, '', ?2) ON CONFLICT(id) DO NOTHING")
+    .bind(id, new Date().toISOString()).run();
   const inv = await invitado(env, id);
   const tiene = JSON.parse(inv.retos || "[]");
   if (tiene.length >= RETOS_POR_PERSONA) throw new ErrorApi(409, "Ya tienes tus dos retos.");
   const { results } = await env.DB.prepare("SELECT retos FROM invitados").all();
   const veces = {};
   for (const f of results) for (const rid of JSON.parse(f.retos || "[]")) veces[rid] = (veces[rid] || 0) + 1;
-  const catsQueTiene = tiene.map((rid) => (retoPorId(rid) || {}).cat);
-  let candidatos = RETOS.filter((r) => !tiene.includes(r.id));
-  const otraCat = candidatos.filter((r) => !catsQueTiene.includes(r.cat));
-  if (otraCat.length) candidatos = otraCat;
-  const min = Math.min(...candidatos.map((r) => veces[r.id] || 0));
-  candidatos = candidatos.filter((r) => (veces[r.id] || 0) === min);
-  const elegido = candidatos[Math.floor(Math.random() * candidatos.length)];
-  tiene.push(elegido.id);
+  const nuevos = [];
+  while (tiene.length < RETOS_POR_PERSONA) {
+    const catsQueTiene = tiene.map((rid) => (retoPorId(rid) || {}).cat);
+    let candidatos = RETOS.filter((r) => !tiene.includes(r.id));
+    const otraCat = candidatos.filter((r) => !catsQueTiene.includes(r.cat));
+    if (otraCat.length) candidatos = otraCat;
+    const min = Math.min(...candidatos.map((r) => veces[r.id] || 0));
+    candidatos = candidatos.filter((r) => (veces[r.id] || 0) === min);
+    const elegido = candidatos[Math.floor(Math.random() * candidatos.length)];
+    tiene.push(elegido.id);
+    veces[elegido.id] = (veces[elegido.id] || 0) + 1;
+    nuevos.push(elegido);
+  }
   await env.DB.prepare("UPDATE invitados SET retos = ?1 WHERE id = ?2").bind(JSON.stringify(tiene), id).run();
-  return { ...(await estado(env, id)), nuevo: elegido };
+  return { ...(await estado(env, id)), nuevos };
 }
 
 const EXT = {
@@ -225,6 +234,7 @@ function slug(s) {
 async function subir(req, env, url) {
   const id = idValido(url.searchParams.get("id"));
   const inv = await invitado(env, id);
+  if (!inv.nombre) throw new ErrorApi(400, "Primero escribe tu nombre.");
   const retoId = url.searchParams.get("reto") || LIBRE.id;
   const reto = retoPorId(retoId);
   if (!reto) throw new ErrorApi(400, "Ese reto no existe.");
