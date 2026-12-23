@@ -27,7 +27,11 @@
   function t(es, en) { return EN && en ? en : es; }
 
   var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  var API = (new URLSearchParams(location.search).get("api") || (LOCAL ? "http://localhost:8787" : CONF.apiUrl) || "").replace(/\/+$/, "");
+  // ?prueba=1: todo el flujo funciona sin servidor (para probar en el
+  // celular antes de activar R2). Nada sale del teléfono; se guarda en
+  // localStorage "fiesta_prueba" y fotos.html?prueba=1 lo muestra.
+  var PRUEBA = new URLSearchParams(location.search).get("prueba") === "1";
+  var API = PRUEBA ? "prueba" : (new URLSearchParams(location.search).get("api") || (LOCAL ? "http://localhost:8787" : CONF.apiUrl) || "").replace(/\/+$/, "");
 
   var raiz = document.getElementById("retos");
   document.title = t("Retos de la fiesta — André & Krisli", "Party challenges — André & Krisli");
@@ -63,6 +67,7 @@
   }
   function api(ruta, opciones) {
     opciones = opciones || {};
+    if (PRUEBA) return prueba.api(ruta, opciones);
     if (opciones.body && typeof opciones.body !== "string") {
       opciones.body = JSON.stringify(opciones.body);
       // text/plain evita el preflight CORS en los pedidos JSON.
@@ -297,16 +302,20 @@
   }
 
   // ——— 2 · tus retos: tarjetas para deslizar ———
+  function srcMio(a) {
+    if (PRUEBA) return a.url || prueba.videos[a.id] || "";
+    return API + "/api/mio/" + a.id + "?id=" + encodeURIComponent(miId) + (a.mini ? "&mini=1" : "");
+  }
   function archivosDe(retoId) {
     var listos = est.archivos.filter(function (a) { return a.reto === retoId; }).map(function (a) {
-      return { tipo: a.tipo, src: API + "/api/mio/" + a.id + "?id=" + encodeURIComponent(miId) + (a.mini ? "&mini=1" : "") };
+      return { tipo: a.tipo, src: srcMio(a) };
     });
     var enCamino = cola.filter(function (c) { return c.reto === retoId && !c.error; }).map(function (c) { return { tipo: c.tipo, src: c.url }; });
     return enCamino.concat(listos);
   }
   function miniatura(a, cls) {
     return a.tipo === "video"
-      ? el("video", { class: cls, src: a.src + (a.src.indexOf("blob:") === 0 ? "" : "#t=0.1"), muted: true, playsinline: true, preload: "metadata" })
+      ? el("video", { class: cls, src: a.src + (/^(blob|data):/.test(a.src) ? "" : "#t=0.1"), muted: true, playsinline: true, preload: "metadata" })
       : el("img", { class: cls, src: a.src, alt: "", loading: "lazy" });
   }
 
@@ -397,9 +406,9 @@
       ]));
     });
     est.archivos.slice().reverse().forEach(function (a) {
-      var src = API + "/api/mio/" + a.id + "?id=" + encodeURIComponent(miId) + (a.mini ? "&mini=1" : "");
+      var src = srcMio(a);
       tira.appendChild(el("button", { type: "button", class: "rk-foto", "aria-label": t("Quitar este archivo", "Remove this file"), onclick: function () { quitar(a); } }, [
-        a.tipo === "video" ? el("video", { src: src + "#t=0.1", muted: true, playsinline: true, preload: "metadata" }) : el("img", { src: src, alt: "", loading: "lazy" }),
+        a.tipo === "video" ? el("video", { src: src + (/^(blob|data):/.test(src) ? "" : "#t=0.1"), muted: true, playsinline: true, preload: "metadata" }) : el("img", { src: src, alt: "", loading: "lazy" }),
         a.tipo === "video" ? el("span", { class: "rk-play", text: "▶" }) : null,
         el("span", { class: "rk-ok" }, [ico(IC.check, 11, 3)]),
       ]));
@@ -413,7 +422,7 @@
       ]),
       tira,
       tope && DRIVE ? el("a", { class: "rk-drive", href: DRIVE, target: "_blank", rel: "noopener", text: t("¿Tienes más? Súbelas a nuestro Drive →", "Got more? Upload them to our Drive →") }) : null,
-      el("a", { class: "rk-ver", href: "fotos.html" }, [ico(IC.grilla, 20, 1.6), t("Ver las fotos de todos →", "See everyone's photos →")]),
+      el("a", { class: "rk-ver", href: PRUEBA ? "fotos.html?prueba=1" : "fotos.html" }, [ico(IC.grilla, 20, 1.6), t("Ver las fotos de todos →", "See everyone's photos →")]),
     ]);
   }
 
@@ -808,6 +817,7 @@
 
   // La miniatura es un extra: si falla, la galería usa la foto completa.
   function subirMini(archivoId, mini, intento) {
+    if (PRUEBA) return;
     fetch(API + "/api/mini/" + archivoId + "?id=" + encodeURIComponent(miId), { method: "PUT", headers: { "Content-Type": "image/jpeg" }, body: mini })
       .then(function (r) { if (!r.ok && r.status >= 500) throw 0; }).catch(function () {
         if ((intento || 0) < 3) setTimeout(function () { subirMini(archivoId, mini, (intento || 0) + 1); }, 5000);
@@ -815,6 +825,7 @@
   }
 
   function subirUno(c) {
+    if (PRUEBA) return prueba.subir(c);
     return new Promise(function (ok, mal) {
       var x = new XMLHttpRequest();
       x.open("PUT", API + "/api/subir?id=" + encodeURIComponent(miId) + "&reto=" + encodeURIComponent(c.reto));
@@ -846,6 +857,67 @@
     if (subiendo && mios && est && est.retos.length) { mios.replaceWith(bandeja()); return; }
     pintarTodo();
   };
+
+  // ——— modo prueba (?prueba=1): servidor de mentira en el celular ———
+  var prueba = (function () {
+    var lista = null, P;
+    try { P = JSON.parse(localStorage.getItem("fiesta_prueba")) || null; } catch (e) { P = null; }
+    var videos = {};
+    function guardarP() { try { localStorage.setItem("fiesta_prueba", JSON.stringify(P)); } catch (e) {} }
+    function cargarLista() {
+      return lista ? Promise.resolve(lista) : import("../worker/src/retos.js").then(function (m) { lista = m; return m; });
+    }
+    function estado() {
+      var porId = {}; lista.RETOS.forEach(function (r) { porId[r.id] = r; });
+      var de = function (tp) { return P.archivos.filter(function (a) { return a.tipo === tp; }).length; };
+      return { ok: true, nombre: P.nombre, retos: P.retos.map(function (id) { return porId[id]; }).filter(Boolean), puedeGirar: P.retos.length < 2,
+        archivos: P.archivos.slice(), quedanFotos: Math.max(0, 20 - de("foto")), quedanVideos: Math.max(0, 5 - de("video")),
+        maxVideos: 5, maxFotos: 20, maxFotoMB: 20, maxVideoMB: 60, maxVideoSeg: 15 };
+    }
+    function falla(status, msg) { var e = new Error(msg); e.status = status; return Promise.reject(e); }
+    function api(ruta, op) {
+      var body = typeof op.body === "string" ? JSON.parse(op.body) : (op.body || {});
+      return cargarLista().then(function (m) {
+        if (ruta === "/api/config") return { ok: true, categorias: m.CATEGORIAS, retosPorPersona: 2, maxVideos: 5, maxFotos: 20, maxFotoMB: 20, maxVideoMB: 60, maxVideoSeg: 15 };
+        if (ruta.indexOf("/api/estado") === 0) return P ? estado() : falla(404, "Primero escribe tu nombre.");
+        if (ruta === "/api/girar") {
+          P = P || { nombre: "", retos: [], archivos: [] };
+          var cats = [], elegidos = [];
+          var mezcla = m.RETOS.slice().sort(function () { return Math.random() - 0.5; });
+          mezcla.forEach(function (r) { if (elegidos.length < 2 && cats.indexOf(r.cat) < 0) { cats.push(r.cat); elegidos.push(r.id); } });
+          P.retos = elegidos; guardarP();
+          return new Promise(function (ok) { setTimeout(function () { ok(estado()); }, 300); });
+        }
+        if (ruta === "/api/inicio") { P.nombre = String(body.nombre || "").trim(); guardarP(); return estado(); }
+        var r = ruta.match(/^\/api\/mio\/([^?]+)/);
+        if (r && op.method === "DELETE") { P.archivos = P.archivos.filter(function (a) { return a.id !== r[1]; }); guardarP(); return estado(); }
+        return falla(404, "No existe.");
+      });
+    }
+    function dataURL(blob) {
+      return new Promise(function (ok) { var fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.onerror = function () { ok(""); }; fr.readAsDataURL(blob); });
+    }
+    function subir(c) {
+      return new Promise(function (ok) {
+        c.progreso = 0;
+        var iv = setInterval(function () {
+          c.progreso = Math.min(1, c.progreso + 0.12); pintar();
+          if (c.progreso < 1) return;
+          clearInterval(iv);
+          var id = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+          var listo = function (url) {
+            P.archivos.push({ id: id, reto: c.reto, tipo: c.tipo, mini: false, url: url, creado: new Date().toISOString() });
+            guardarP();
+            var e = estado(); e.subido = id; ok(e);
+          };
+          if (c.tipo === "video") { videos[id] = URL.createObjectURL(c.blob); listo(null); }
+          else (c.mini ? dataURL(c.mini) : achicarFoto(c.blob, 480, 0.72).then(dataURL)).then(listo);
+        }, 140);
+      });
+    }
+    return { api: api, subir: subir, videos: videos };
+  })();
+  if (PRUEBA) document.title = "Prueba · " + document.title;
 
   mostrarIntro();
   iniciar();

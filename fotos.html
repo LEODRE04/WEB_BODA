@@ -12,16 +12,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Parisienne&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
-<link rel="stylesheet" href="css/tokens.css?v=202612231228">
-<link rel="stylesheet" href="css/site.css?v=202612231228">
-<link rel="stylesheet" href="css/theme-elegante.css?v=202612231228">
-<link rel="stylesheet" href="css/retos.css?v=202612231228">
+<link rel="stylesheet" href="css/tokens.css?v=202612231310">
+<link rel="stylesheet" href="css/site.css?v=202612231310">
+<link rel="stylesheet" href="css/theme-elegante.css?v=202612231310">
+<link rel="stylesheet" href="css/retos.css?v=202612231310">
 <!-- Galería de todos los invitados: solo fotos (los videos pesan mucho
      para la señal del local; esos los ven los novios en galeria.html).
      Carga las miniaturas (~40 KB) y la foto completa solo al tocarla.
      Se actualiza sola cada 30 s mientras la página está a la vista.
      Los novios pueden ocultar una foto desde galeria.html. -->
-<script src="js/i18n.js?v=202612231228"></script>
+<script src="js/i18n.js?v=202612231310"></script>
 <style>
   .fotos { max-width: 900px; margin: 0 auto; padding: 8px 12px calc(40px + env(safe-area-inset-bottom)); }
   .fotos-head { text-align: center; padding: 6px 8px 14px; }
@@ -67,14 +67,18 @@
   <div class="visor-img"><img id="visor-img" alt=""></div>
   <div class="visor-pie" id="visor-pie"></div>
 </div>
-<script src="js/config.js?v=202612231228"></script>
+<script src="js/config.js?v=202612231310"></script>
 <script>
 (function () {
   "use strict";
   var EN = window.I18N && window.I18N.lang === "en";
   function t(es, en) { return EN ? en : es; }
   var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  var API = (new URLSearchParams(location.search).get("api") || (LOCAL ? "http://localhost:8787" : ((window.WEDDING || {}).fiesta || {}).apiUrl) || "").replace(/\/+$/, "");
+  // ?prueba=1: muestra lo subido en retos.html?prueba=1 (guardado en este
+  // celular) junto a unas fotos de ejemplo. Nada viene del servidor.
+  var PRUEBA = new URLSearchParams(location.search).get("prueba") === "1";
+  var API = PRUEBA ? "prueba" : (new URLSearchParams(location.search).get("api") || (LOCAL ? "http://localhost:8787" : ((window.WEDDING || {}).fiesta || {}).apiUrl) || "").replace(/\/+$/, "");
+  function srcVer(f, full) { return f.url || (API + "/api/ver/" + f.id + (full ? "?full=1" : "")); }
   var raiz = document.getElementById("fotos");
   var fotos = [], hayMas = false, total = 0, cargando = false, timer = null;
   document.title = t("Fotos de la fiesta — André & Krisli", "Party photos — André & Krisli");
@@ -94,6 +98,18 @@
   function textoReto(f) { return EN ? f.reto.en : f.reto.es; }
 
   function pedir(q) {
+    if (PRUEBA) {
+      if (q) return Promise.resolve({ ok: true, fotos: [], hayMas: false, total: fotos.length });
+      var P = {}; try { P = JSON.parse(localStorage.getItem("fiesta_prueba")) || {}; } catch (e) {}
+      var mias = (P.archivos || []).filter(function (a) { return a.tipo === "foto" && a.url; }).reverse().map(function (a) {
+        return { id: a.id, url: a.url, nombre: P.nombre, creado: a.creado, reto: { es: "Tu foto", en: "Your photo" } };
+      });
+      var ej = [["Carla", "Brinda con alguien de otra mesa que no conozcas."], ["Juan", "Posa con los novios como si fueran la portada de una revista."],
+        ["Mariela", "Saca a bailar a alguien que todavía no ha bailado."], ["Luis", "Momento libre"], ["Sofía", "Arma un trencito de 5 personas o más y grábalo."], ["Jorge", "Momento libre"]]
+        .map(function (x, i) { return { id: "e" + i, url: "img/prueba/" + (i + 1) + ".jpg", nombre: x[0], creado: "", reto: { es: x[1], en: x[1] } }; });
+      var todas = mias.concat(ej);
+      return Promise.resolve({ ok: true, fotos: todas, hayMas: false, total: todas.length });
+    }
     return fetch(API + "/api/galeria" + q).then(function (r) { return r.json(); }).then(function (d) {
       if (!d.ok) throw new Error(d.error); return d;
     });
@@ -108,7 +124,7 @@
   }
 
   function tarjeta(f, nueva) {
-    var img = el("img", { alt: textoReto(f) + " — " + pieDe(f), loading: "lazy", decoding: "async", src: API + "/api/ver/" + f.id });
+    var img = el("img", { alt: textoReto(f) + " — " + pieDe(f), loading: "lazy", decoding: "async", src: srcVer(f) });
     img.onload = function () { img.classList.add("is-lista"); };
     return el("button", { type: "button", class: "foto" + (nueva ? " is-nueva" : ""), onclick: function () { abrir(fotos.indexOf(f)); } }, [
       img, el("span", { class: "foto-pie", text: pieDe(f) }),
@@ -119,7 +135,7 @@
     raiz.innerHTML = "";
     raiz.appendChild(cabecera());
     raiz.appendChild(el("div", { class: "fotos-cta" }, [
-      el("a", { class: "btn btn-primary", href: "retos.html", text: t("📷 Comparte las tuyas", "📷 Share yours") }),
+      el("a", { class: "btn btn-primary", href: PRUEBA ? "retos.html?prueba=1" : "retos.html", text: t("📷 Comparte las tuyas", "📷 Share yours") }),
     ]));
     if (!fotos.length) {
       raiz.appendChild(el("p", { class: "fotos-vacio", text: t("Todavía no hay fotos. ¡Sé el primero en compartir una!", "No photos yet. Be the first to share one!") }));
@@ -182,10 +198,10 @@
     if (i < 0 || i >= fotos.length) return;
     actual = i;
     var f = fotos[i];
-    vImg.src = API + "/api/ver/" + f.id; // la miniatura ya está en caché: sale al instante
+    vImg.src = srcVer(f); // la miniatura ya está en caché: sale al instante
     var full = new Image();
     full.onload = function () { if (actual === i) vImg.src = full.src; };
-    full.src = API + "/api/ver/" + f.id + "?full=1";
+    full.src = srcVer(f, true);
     vPie.innerHTML = "";
     vPie.appendChild(el("b", { text: primerNombre(f.nombre) }));
     vPie.appendChild(el("span", { text: textoReto(f) }));
