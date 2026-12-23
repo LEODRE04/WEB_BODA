@@ -7,7 +7,7 @@ la ruleta (2 retos) y suben fotos o videos. Este Worker:
 - guarda los archivos en **R2** (balde `boda-fiesta`, privado) con nombres
   legibles: `fiesta/20270109-213501_tia-rosa_selfie-novios_ab12cd.jpg`;
 - guarda en **D1** quién es quién, sus retos y lo que subió;
-- aplica los límites (en `wrangler.toml`): 5 archivos por celular, fotos ≤ 20 MB,
+- aplica los límites (en `wrangler.toml`): por celular 5 videos y 20 fotos (el tope de fotos no se muestra hasta llegar; ahí sale el link al Drive), fotos ≤ 20 MB,
   videos ≤ 60 MB (y ≤ 15 s, revisado en la página), y un tope total de 9,5 GB para
   no salir nunca de los 10 GB gratis de R2.
 
@@ -35,7 +35,9 @@ el día de la boda.
 
 ## Galería y descarga
 
-- `galeria.html` (pide la clave `ADMIN_KEY`): todo lo subido, se actualiza cada 15 s;
+- `fotos.html` (pública, link desde retos.html): las fotos de todos con "Subida por Juan"; solo fotos, miniaturas de ~40 KB, se actualiza cada 30 s. Los videos solo los ven los novios.
+
+- `galeria.html` (pide la clave `ADMIN_KEY`): todo lo subido (también videos), se actualiza cada 15 s; botón "Ocultar de la galería" para sacar una foto de fotos.html y del proyector;
   **Modo proyector** lo pasa a pantalla completa para la pantalla del local.
 - Bajar todo a la Mac (se puede repetir; solo baja lo nuevo):
   ```sh

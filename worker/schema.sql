@@ -15,6 +15,8 @@ CREATE TABLE IF NOT EXISTS archivos (
   mime TEXT NOT NULL,
   bytes INTEGER NOT NULL,
   estado TEXT NOT NULL DEFAULT 'subiendo', -- subiendo | listo
+  miniatura TEXT,                      -- key en R2 de la miniatura (fotos), o NULL
+  oculto INTEGER NOT NULL DEFAULT 0,   -- 1 = los novios la sacaron de la galería pública
   creado TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS archivos_invitado ON archivos (invitado);

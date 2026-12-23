@@ -7,11 +7,16 @@
 //   GET    /api/estado?id=             sus retos y lo que ya subió
 //   POST   /api/girar    {id}          le asigna el siguiente reto (máx. 2)
 //   PUT    /api/subir?id=&reto=&tipo=  cuerpo = el archivo
-//   GET    /api/mio/:archivo?id=       ver un archivo suyo (miniatura)
+//   PUT    /api/mini/:archivo?id=      miniatura de una foto suya (JPEG chico)
+//   GET    /api/mio/:archivo?id=[&mini=1]  ver un archivo suyo
 //   DELETE /api/mio/:archivo?id=       borrar uno suyo (libera el cupo)
+// Galería pública (todos los invitados; solo fotos, no ocultas):
+//   GET    /api/galeria?antes=&desde=  fotos, lo más nuevo primero (60 por página)
+//   GET    /api/ver/:archivo[?full=1]  la miniatura (o la foto completa)
 // Novios (con ?k=ADMIN_KEY):
 //   GET    /api/admin/lista?k=&desde=  todo lo subido, lo más nuevo primero
 //   GET    /api/admin/archivo/:id?k=   el archivo
+//   POST   /api/admin/ocultar/:id?k=&oculto=1|0  sacar/volver a la galería pública
 
 import { CATEGORIAS, RETOS, LIBRE } from "./retos.js";
 
@@ -62,7 +67,8 @@ function json(data, status = 200, headers = {}) {
 
 const num = (v, d) => (Number.isFinite(Number(v)) ? Number(v) : d);
 const limites = (env) => ({
-  maxPorPersona: num(env.MAX_POR_PERSONA, 5),
+  maxVideos: num(env.MAX_VIDEOS, 5),
+  maxFotos: num(env.MAX_FOTOS, 20),
   maxFotoMB: num(env.MAX_FOTO_MB, 20),
   maxVideoMB: num(env.MAX_VIDEO_MB, 60),
   maxVideoSeg: num(env.MAX_VIDEO_SEG, 15),
@@ -111,14 +117,29 @@ async function rutear(req, env) {
   if (p === "/api/subir" && m === "PUT") {
     return json(await subir(req, env, url));
   }
-  let r = p.match(/^\/api\/mio\/([A-Za-z0-9-]+)$/);
+  let r = p.match(/^\/api\/mini\/([A-Za-z0-9-]+)$/);
+  if (r && m === "PUT") return json(await subirMini(req, env, url, r[1]));
+  if (p === "/api/galeria" && m === "GET") return json(await galeria(env, url));
+  r = p.match(/^\/api\/ver\/([A-Za-z0-9-]+)$/);
+  if (r && m === "GET") {
+    const fila = await env.DB.prepare(
+      "SELECT * FROM archivos WHERE id = ?1 AND tipo = 'foto' AND estado = 'listo' AND oculto = 0"
+    ).bind(r[1]).first();
+    if (!fila) throw new ErrorApi(404, "No encontramos esa foto.");
+    const full = url.searchParams.get("full") === "1" || !fila.miniatura;
+    // Nunca cambia (si la ocultan, deja de listarse): el celular la
+    // guarda y no vuelve a pedirla.
+    return servir(req, env, full ? fila : { ...fila, clave: fila.miniatura }, false, "public, max-age=31536000, immutable");
+  }
+  r = p.match(/^\/api\/mio\/([A-Za-z0-9-]+)$/);
   if (r) {
     const inv = idValido(url.searchParams.get("id"));
     const fila = await env.DB.prepare("SELECT * FROM archivos WHERE id = ?1 AND invitado = ?2").bind(r[1], inv).first();
     if (!fila) throw new ErrorApi(404, "No encontramos ese archivo.");
-    if (m === "GET") return servir(req, env, fila);
+    if (m === "GET") return servir(req, env, url.searchParams.get("mini") === "1" && fila.miniatura ? { ...fila, clave: fila.miniatura } : fila);
     if (m === "DELETE") {
       await env.BUCKET.delete(fila.clave);
+      if (fila.miniatura) await env.BUCKET.delete(fila.miniatura);
       await env.DB.prepare("DELETE FROM archivos WHERE id = ?1").bind(fila.id).run();
       return json(await estado(env, inv));
     }
@@ -126,6 +147,12 @@ async function rutear(req, env) {
   if (p.startsWith("/api/admin/")) {
     if (!env.ADMIN_KEY || url.searchParams.get("k") !== env.ADMIN_KEY) throw new ErrorApi(401, "Clave incorrecta.");
     if (p === "/api/admin/lista" && m === "GET") return json(await listaAdmin(env, url));
+    r = p.match(/^\/api\/admin\/ocultar\/([A-Za-z0-9-]+)$/);
+    if (r && m === "POST") {
+      await env.DB.prepare("UPDATE archivos SET oculto = ?1 WHERE id = ?2")
+        .bind(url.searchParams.get("oculto") === "0" ? 0 : 1, r[1]).run();
+      return json({ ok: true });
+    }
     r = p.match(/^\/api\/admin\/archivo\/([A-Za-z0-9-]+)$/);
     if (r && m === "GET") {
       const fila = await env.DB.prepare("SELECT * FROM archivos WHERE id = ?1").bind(r[1]).first();
@@ -145,17 +172,19 @@ async function invitado(env, id) {
 async function estado(env, id) {
   const inv = await invitado(env, id);
   const { results } = await env.DB.prepare(
-    "SELECT id, reto, tipo, creado FROM archivos WHERE invitado = ?1 AND estado = 'listo' ORDER BY creado"
+    "SELECT id, reto, tipo, creado, miniatura IS NOT NULL AS mini FROM archivos WHERE invitado = ?1 AND estado = 'listo' ORDER BY creado"
   ).bind(id).all();
   const lim = limites(env);
   const retos = JSON.parse(inv.retos || "[]").map(retoPorId).filter(Boolean);
+  const de = (tipo) => results.filter((a) => a.tipo === tipo).length;
   return {
     ok: true,
     nombre: inv.nombre,
     retos,
     puedeGirar: retos.length < RETOS_POR_PERSONA,
     archivos: results,
-    quedan: Math.max(0, lim.maxPorPersona - results.length),
+    quedanFotos: Math.max(0, lim.maxFotos - de("foto")),
+    quedanVideos: Math.max(0, lim.maxVideos - de("video")),
     ...lim,
   };
 }
@@ -221,14 +250,15 @@ async function subir(req, env, url) {
   const reserva = await env.DB.prepare(
     `INSERT INTO archivos (id, invitado, reto, clave, tipo, mime, bytes, estado, creado)
      SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, 'subiendo', ?8
-     WHERE (SELECT COUNT(*) FROM archivos WHERE invitado = ?2 AND ${vigente}) < ?10
+     WHERE (SELECT COUNT(*) FROM archivos WHERE invitado = ?2 AND tipo = ?5 AND ${vigente}) < ?10
        AND (SELECT COALESCE(SUM(bytes), 0) FROM archivos WHERE ${vigente}) + ?7 < ?11`
   ).bind(archivoId, id, reto.id, clave, tipo, mime, bytes, ahora.toISOString(), vence,
-    lim.maxPorPersona, Math.floor(lim.topeTotalGB * 1024 ** 3)).run();
+    tipo === "video" ? lim.maxVideos : lim.maxFotos, Math.floor(lim.topeTotalGB * 1024 ** 3)).run();
   if (!reserva.meta.changes) {
-    const { n } = await env.DB.prepare(`SELECT COUNT(*) AS n FROM archivos WHERE invitado = ?1 AND (estado = 'listo' OR creado > ?2)`)
-      .bind(id, vence).first();
-    if (n >= lim.maxPorPersona) throw new ErrorApi(429, `Ya subiste tus ${lim.maxPorPersona} archivos.`);
+    const { n } = await env.DB.prepare(`SELECT COUNT(*) AS n FROM archivos WHERE invitado = ?1 AND tipo = ?2 AND (estado = 'listo' OR creado > ?3)`)
+      .bind(id, tipo, vence).first();
+    if (tipo === "video" && n >= lim.maxVideos) throw new ErrorApi(429, `Ya subiste tus ${lim.maxVideos} videos.`);
+    if (tipo === "foto" && n >= lim.maxFotos) throw new ErrorApi(429, `Ya subiste ${lim.maxFotos} fotos.`);
     throw new ErrorApi(507, "Se llenó el espacio para la fiesta.");
   }
   try {
@@ -246,7 +276,7 @@ async function subir(req, env, url) {
 
 // Sirve un archivo de R2, con soporte de Range (Safari no reproduce un
 // video sin él).
-async function servir(req, env, fila, descargar = false) {
+async function servir(req, env, fila, descargar = false, cache = "private, max-age=86400") {
   const rango = req.headers.get("Range");
   let opciones = {};
   let m = rango && rango.match(/^bytes=(\d*)-(\d*)$/);
@@ -259,7 +289,7 @@ async function servir(req, env, fila, descargar = false) {
   const h = new Headers();
   obj.writeHttpMetadata(h);
   h.set("Accept-Ranges", "bytes");
-  h.set("Cache-Control", "private, max-age=86400");
+  h.set("Cache-Control", cache);
   if (descargar) h.set("Content-Disposition", `attachment; filename="${fila.clave.split("/").pop()}"`);
   if (m && obj.range) {
     const ini = obj.range.offset ?? (obj.size - obj.range.suffix);
@@ -275,10 +305,10 @@ async function servir(req, env, fila, descargar = false) {
 async function listaAdmin(env, url) {
   const desde = url.searchParams.get("desde") || "";
   const { results } = await env.DB.prepare(
-    `SELECT a.id, a.reto, a.tipo, a.bytes, a.creado, a.clave, i.nombre
+    `SELECT a.id, a.reto, a.tipo, a.bytes, a.creado, a.clave, a.oculto, i.nombre
        FROM archivos a JOIN invitados i ON i.id = a.invitado
       WHERE a.estado = 'listo' AND a.creado > ?1
-      ORDER BY a.creado DESC LIMIT 1000`
+      ORDER BY a.creado DESC LIMIT 2000`
   ).bind(desde).all();
   const tot = await env.DB.prepare(
     "SELECT COUNT(*) AS n, COALESCE(SUM(bytes), 0) AS bytes FROM archivos WHERE estado = 'listo'"
@@ -290,5 +320,44 @@ async function listaAdmin(env, url) {
     bytes: tot.bytes,
     personas: personas.n,
     archivos: results.map((a) => ({ ...a, retoTexto: (retoPorId(a.reto) || {}).es || a.reto })),
+  };
+}
+
+// Miniatura de una foto ya subida (la arma el celular: ~480 px, JPEG).
+// Es lo que carga la galería pública, para no bajar la foto completa.
+async function subirMini(req, env, url, archivoId) {
+  const id = idValido(url.searchParams.get("id"));
+  const fila = await env.DB.prepare("SELECT * FROM archivos WHERE id = ?1 AND invitado = ?2").bind(archivoId, id).first();
+  if (!fila) throw new ErrorApi(404, "No encontramos esa foto.");
+  const bytes = Number(req.headers.get("Content-Length") || 0);
+  const mime = (req.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+  if (!bytes || !req.body || !mime.startsWith("image/")) throw new ErrorApi(400, "Miniatura inválida.");
+  if (bytes > 400 * 1024) throw new ErrorApi(413, "Miniatura muy pesada.");
+  const clave = `mini/${archivoId}.jpg`;
+  await env.BUCKET.put(clave, req.body, { httpMetadata: { contentType: mime } });
+  await env.DB.prepare("UPDATE archivos SET miniatura = ?1 WHERE id = ?2").bind(clave, archivoId).run();
+  return { ok: true };
+}
+
+// Galería de todos: solo fotos, sin las que ocultaron los novios.
+// ?antes=<creado> pagina hacia atrás; ?desde=<creado> trae solo lo nuevo.
+async function galeria(env, url) {
+  const antes = url.searchParams.get("antes") || "9999";
+  const desde = url.searchParams.get("desde") || "";
+  const { results } = await env.DB.prepare(
+    `SELECT a.id, a.reto, a.creado, i.nombre
+       FROM archivos a JOIN invitados i ON i.id = a.invitado
+      WHERE a.tipo = 'foto' AND a.estado = 'listo' AND a.oculto = 0 AND a.creado < ?1 AND a.creado > ?2
+      ORDER BY a.creado DESC LIMIT 60`
+  ).bind(antes, desde).all();
+  const { n } = await env.DB.prepare("SELECT COUNT(*) AS n FROM archivos WHERE tipo = 'foto' AND estado = 'listo' AND oculto = 0").first();
+  return {
+    ok: true,
+    total: n,
+    hayMas: results.length === 60,
+    fotos: results.map((a) => {
+      const r = retoPorId(a.reto) || LIBRE;
+      return { id: a.id, nombre: a.nombre, creado: a.creado, reto: { es: r.es, en: r.en } };
+    }),
   };
 }

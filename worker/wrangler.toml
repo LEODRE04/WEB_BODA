@@ -7,7 +7,10 @@ compatibility_date = "2026-12-01"
 [vars]
 # Orígenes que pueden llamar a la API (la web en Vercel y local).
 ORIGENES = "https://boda-andre-krisli.vercel.app,http://localhost:5177,http://127.0.0.1:5177"
-MAX_POR_PERSONA = "5"
+# Por celular: videos (se ve el contador) y fotos (tope alto, solo se
+# avisa al llegar).
+MAX_VIDEOS = "5"
+MAX_FOTOS = "20"
 MAX_FOTO_MB = "20"
 MAX_VIDEO_MB = "60"
 MAX_VIDEO_SEG = "15"

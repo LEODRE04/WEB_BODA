@@ -30,6 +30,9 @@
   figcaption { padding: 8px 10px; font-size: 15px; line-height: 1.3; }
   figcaption b { display: block; }
   figcaption a { color: inherit; font-size: 13px; }
+  .ocultar { padding: 2px 8px; font-size: 13px; margin-top: 4px; }
+  figure.is-oculto img { opacity: .3; }
+  figure.is-oculto figcaption::before { content: "Oculta de la galería pública"; display: block; color: #a3412a; font-size: 13px; }
   .clave { max-width: 360px; margin: 18vh auto; text-align: center; padding: 20px; }
   .clave input { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid #c9b894; margin: 12px 0; }
   .error { color: #a3412a; }
@@ -93,9 +96,26 @@
       var media = a.tipo === "video"
         ? '<video src="' + url(a) + '#t=0.1" preload="metadata" controls playsinline></video>'
         : '<img src="' + url(a) + '" loading="lazy" alt="">';
-      g.insertAdjacentHTML("beforeend", '<figure>' + media + '<figcaption><b>' + esc(a.nombre) + '</b>' + esc(a.retoTexto) +
-        ' · ' + hora(a.creado) + ' · <a href="' + url(a, true) + '">descargar</a></figcaption></figure>');
+      var ocultar = a.tipo === "foto"
+        ? ' · <button class="ocultar" data-id="' + a.id + '" data-oculto="' + (a.oculto ? 1 : 0) + '">' + (a.oculto ? "Mostrar a todos" : "Ocultar de la galería") + '</button>'
+        : "";
+      g.insertAdjacentHTML("beforeend", '<figure class="' + (a.oculto ? "is-oculto" : "") + '">' + media + '<figcaption><b>' + esc(a.nombre) + '</b>' + esc(a.retoTexto) +
+        ' · ' + hora(a.creado) + ' · <a href="' + url(a, true) + '">descargar</a>' + ocultar + '</figcaption></figure>');
     });
+    // Ocultar: la foto deja de salir en fotos.html (la galería de todos);
+    // sigue acá y en el balde.
+    g.onclick = function (e) {
+      var b = e.target.closest(".ocultar");
+      if (!b) return;
+      var nuevo = b.dataset.oculto === "1" ? 0 : 1;
+      b.disabled = true;
+      fetch(API + "/api/admin/ocultar/" + b.dataset.id + "?k=" + encodeURIComponent(clave) + "&oculto=" + nuevo, { method: "POST" })
+        .then(function (r) { if (!r.ok) throw 0; archivos.forEach(function (a) { if (a.id === b.dataset.id) a.oculto = nuevo; });
+          b.dataset.oculto = nuevo; b.textContent = nuevo ? "Mostrar a todos" : "Ocultar de la galería";
+          b.closest("figure").classList.toggle("is-oculto", !!nuevo); })
+        .catch(function () { alert("No se pudo cambiar. Revisa la conexión."); })
+        .then(function () { b.disabled = false; });
+    };
     document.getElementById("btn-proy").onclick = proyector;
   }
 
@@ -111,9 +131,11 @@
   function siguiente() {
     clearTimeout(ptimer);
     if (!proy.classList.contains("on")) return;
-    if (!archivos.length) { ptimer = setTimeout(siguiente, 5000); return; }
-    var nuevo = archivos.filter(function (a) { return !vistos[a.id]; })[0];
-    var a = nuevo || archivos[pi++ % archivos.length];
+    // Lo oculto tampoco sale en la pantalla del local.
+    var lista = archivos.filter(function (a) { return !a.oculto; });
+    if (!lista.length) { ptimer = setTimeout(siguiente, 5000); return; }
+    var nuevo = lista.filter(function (a) { return !vistos[a.id]; })[0];
+    var a = nuevo || lista[pi++ % lista.length];
     vistos[a.id] = 1;
     var caja = document.getElementById("proy-media");
     document.getElementById("proy-pie").innerHTML = "<b>" + esc(a.nombre) + "</b>" + esc(a.retoTexto);

@@ -1,12 +1,15 @@
 /* retos.js — los retos de la fiesta (retos.html).
 
    Flujo: el invitado escribe su nombre → gira la ruleta (hasta 2 retos) →
-   sube fotos o videos para sus retos o "momento libre", hasta el límite
-   por persona (5). Backend: el Worker de worker/ (R2 + D1).
+   sube fotos o videos para sus retos o "momento libre". Límites por
+   celular: 5 videos (se ve el contador) y 20 fotos (no se menciona hasta
+   llegar; ahí recién sale el link al Drive). Las fotos de todos se ven
+   en fotos.html. Backend: el Worker de worker/ (R2 + D1).
 
    - Quién es: un uuid que se guarda en este celular (localStorage
-     fiesta_id). El límite de 5 es por celular.
-   - Fotos: se achican en el celular a 2048 px (JPEG) antes de subir.
+     fiesta_id).
+   - Fotos: se achican en el celular a 2048 px (JPEG) antes de subir, y
+     se sube aparte una miniatura de 480 px para la galería de todos.
    - Videos: se graban acá mismo (MediaRecorder) a ~2,5 Mbps y se cortan
      solos a los 15 s → ~5 MB. También se puede elegir uno de la galería
      si dura ≤ 15 s y pesa ≤ 60 MB.
@@ -40,6 +43,7 @@
   var cfg = null;      // /api/config: categorías, límites
   var est = null;      // /api/estado: nombre, retos, archivos, quedan
   var cola = [];       // archivos esperando subir (espejo de IndexedDB)
+  var DRIVE = CONF.driveUrl || "";
   var giro = 0;        // rotación acumulada de la ruleta (grados)
 
   // — utilidades —
@@ -89,8 +93,23 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { n.className = "retos-toast"; }, 4200);
   }
-  function enCola() { return cola.filter(function (c) { return !c.error; }).length; }
-  function cupo() { return est ? Math.max(0, est.quedan - enCola()) : 0; }
+  function enCola(tipo) { return cola.filter(function (c) { return !c.error && c.tipo === tipo; }).length; }
+  function cupoDe(tipo) {
+    if (!est) return 0;
+    return Math.max(0, (tipo === "video" ? est.quedanVideos : est.quedanFotos) - enCola(tipo));
+  }
+  // Al llegar al tope: aviso, y el link al Drive (si hay) queda abajo en
+  // "Lo que compartiste".
+  function avisoLimite(tipo) {
+    var v = tipo === "video";
+    var n = v ? est.maxVideos : est.maxFotos;
+    aviso(v
+      ? t("Ya usaste tus " + n + " videos." + (DRIVE ? " ¿Tienes más? Súbelos a nuestro Drive (abajo)." : ""),
+          "You've used your " + n + " videos." + (DRIVE ? " Got more? Upload them to our Drive (below)." : ""))
+      : t("¡Llegaste a " + n + " fotos!" + (DRIVE ? " Si tienes más, súbelas a nuestro Drive (abajo)." : ""),
+          "You've reached " + n + " photos!" + (DRIVE ? " Got more? Upload them to our Drive (below)." : "")), "error");
+    pintar();
+  }
 
   // ——— arranque ———
   function iniciar() {
@@ -133,6 +152,11 @@
     raiz.innerHTML = "";
     raiz.appendChild(encabezado());
     if (!est) { raiz.appendChild(formNombre()); return; }
+    raiz.appendChild(el("a", { class: "retos-galeria-link", href: "fotos.html" }, [
+      el("span", { "aria-hidden": "true", text: "📷" }),
+      el("span", { text: t("Ver las fotos de todos", "See everyone's photos") }),
+      el("span", { "aria-hidden": "true", text: "→" }),
+    ]));
     raiz.appendChild(bloqueRuleta());
     est.retos.forEach(function (r) { raiz.appendChild(tarjetaReto(r)); });
     if (!est.puedeGirar || est.retos.length) raiz.appendChild(tarjetaLibre());
@@ -234,14 +258,13 @@
   }
 
   function botonesSubir(reto) {
-    var lleno = cupo() <= 0;
     var tipo = reto.tipo;
     var hijos = [];
-    if (tipo !== "video") hijos.push(el("button", { type: "button", class: "btn btn-primary", disabled: lleno || null,
+    if (tipo !== "video") hijos.push(el("button", { type: "button", class: "btn btn-primary",
       text: "📷 " + t("Tomar foto", "Take photo"), onclick: function () { elegirArchivo(reto, "image/*", true); } }));
-    if (tipo !== "foto") hijos.push(el("button", { type: "button", class: "btn btn-primary", disabled: lleno || null,
+    if (tipo !== "foto") hijos.push(el("button", { type: "button", class: "btn btn-primary",
       text: "🎥 " + t("Grabar video", "Record video"), onclick: function () { abrirGrabadora(reto); } }));
-    hijos.push(el("button", { type: "button", class: "btn btn-secondary", disabled: lleno || null,
+    hijos.push(el("button", { type: "button", class: "btn btn-secondary",
       text: t("Elegir de la galería", "Choose from gallery"),
       onclick: function () { elegirArchivo(reto, tipo === "foto" ? "image/*" : tipo === "video" ? "video/*" : "image/*,video/*", false); } }));
     return el("div", { class: "reto-acciones" }, hijos);
@@ -281,17 +304,19 @@
 
   // ——— lo que subí ———
   function bloqueMios() {
-    var max = cfg.maxPorPersona;
-    var usados = max - cupo();
+    var maxV = est.maxVideos, quedanV = cupoDe("video");
+    var sinFotos = cupoDe("foto") <= 0, sinVideos = quedanV <= 0;
     var hijos = [
       el("div", { class: "mios-head" }, [
         el("h2", { class: "mios-titulo", text: t("Lo que compartiste", "What you've shared") }),
-        el("span", { class: "tag " + (cupo() ? "tag-neutral" : "tag-accent"), text: usados + " / " + max }),
+        // Solo se cuentan los videos; las fotos no muestran tope.
+        el("span", { class: "tag " + (sinVideos ? "tag-accent" : "tag-neutral"), title: t("Videos", "Videos"),
+          text: "🎥 " + (maxV - quedanV) + " / " + maxV }),
       ]),
     ];
     var grilla = el("div", { class: "mios-grilla" });
     est.archivos.forEach(function (a) {
-      var src = API + "/api/mio/" + a.id + "?id=" + encodeURIComponent(miId);
+      var src = API + "/api/mio/" + a.id + "?id=" + encodeURIComponent(miId) + (a.mini ? "&mini=1" : "");
       var media = a.tipo === "video"
         ? el("video", { src: src + "#t=0.1", muted: true, playsinline: true, preload: "metadata" })
         : el("img", { src: src, alt: "", loading: "lazy" });
@@ -311,18 +336,19 @@
       ]);
       grilla.appendChild(fig);
     });
-    if (!est.archivos.length && !cola.length) grilla.appendChild(el("p", { class: "retos-nota", text: t("Aún no subes nada. Puedes compartir hasta " + max + " fotos o videos.", "Nothing yet. You can share up to " + max + " photos or videos.") }));
+    if (!est.archivos.length && !cola.length) grilla.appendChild(el("p", { class: "retos-nota", text: t(
+      "Aún no subes nada. Comparte todas las fotos que quieras y hasta " + maxV + " videos.",
+      "Nothing yet. Share as many photos as you like and up to " + maxV + " videos.") }));
     hijos.push(grilla);
-    if (!cupo()) {
-      hijos.push(el("p", { class: "retos-nota", text: t(
-        "¡Llegaste al máximo de " + max + "! Si quieres cambiar uno, quítalo con la ✕.",
-        "You reached the " + max + "-file limit! To swap one, remove it with the ✕.") }));
-    }
-    if (CONF.driveUrl) {
-      hijos.push(el("p", { class: "retos-nota" }, [
-        t("¿Tienes más fotos o videos largos? ", "Got more photos or longer videos? "),
-        el("a", { href: CONF.driveUrl, target: "_blank", rel: "noopener", text: t("Súbelos a nuestra carpeta de Drive", "Upload them to our Drive folder") }),
-        t(" (pide iniciar sesión con Google).", " (requires a Google sign-in)."),
+    if (sinFotos || sinVideos) {
+      var queLlego = sinFotos && sinVideos ? t("las fotos y los videos", "photos and videos")
+        : sinFotos ? t("las fotos", "photos") : t("los videos", "videos");
+      hijos.push(el("div", { class: "mios-tope" }, [
+        el("p", { text: t("Llegaste al máximo de " + queLlego + " que se pueden subir aquí. Para cambiar uno, quítalo con la ✕.",
+          "You've reached the limit for " + queLlego + " here. To swap one, remove it with the ✕.") }),
+        DRIVE ? el("a", { class: "btn btn-primary btn-block", href: DRIVE, target: "_blank", rel: "noopener",
+          text: t("¿Tienes más? Súbelas a nuestro Drive", "Got more? Upload them to our Drive") }) : null,
+        DRIVE ? el("p", { class: "retos-nota", text: t("Te pedirá entrar con tu cuenta de Google.", "It will ask you to sign in with Google.") }) : null,
       ]));
     }
     return el("section", { class: "retos-card mios" }, hijos);
@@ -336,13 +362,18 @@
 
   // ——— elegir archivo (cámara nativa o galería) ———
   function elegirArchivo(reto, accept, camara) {
-    if (cupo() <= 0) return;
-    var input = el("input", { type: "file", accept: accept, capture: camara ? "environment" : null, style: "display:none" });
+    var soloVideo = accept === "video/*", soloFoto = accept === "image/*";
+    if (soloVideo && cupoDe("video") <= 0) return avisoLimite("video");
+    if (soloFoto && cupoDe("foto") <= 0) return avisoLimite("foto");
+    if (!soloVideo && !soloFoto && cupoDe("foto") <= 0 && cupoDe("video") <= 0) return avisoLimite("foto");
+    // Desde la galería se pueden elegir varias a la vez.
+    var input = el("input", { type: "file", accept: accept, capture: camara ? "environment" : null, multiple: !camara || null, style: "display:none" });
     document.body.appendChild(input);
     input.addEventListener("change", function () {
-      var f = input.files && input.files[0];
+      var fs = Array.prototype.slice.call(input.files || []);
       input.remove();
-      if (f) prepararArchivo(f, reto);
+      // Una tras otra, para no achicar 20 fotos a la vez en el celular.
+      fs.reduce(function (p, f) { return p.then(function () { return prepararArchivo(f, reto); }); }, Promise.resolve());
     });
     input.click();
   }
@@ -358,13 +389,17 @@
   function prepararArchivo(f, reto) {
     var mime = mimeDe(f);
     if (mime.indexOf("image/") === 0) {
-      achicarFoto(f).then(function (blob) { encolar(blob, reto, "foto"); }, function () {
+      if (cupoDe("foto") <= 0) { avisoLimite("foto"); return Promise.resolve(); }
+      return achicarFoto(f, 2048, 0.85).then(function (blob) {
+        return achicarFoto(blob, 480, 0.72).catch(function () { return null; }).then(function (mini) { encolar(blob, reto, "foto", mini); });
+      }, function () {
         if (f.size > cfg.maxFotoMB * 1048576) return aviso(t("Esa foto pesa demasiado.", "That photo is too large."), "error");
-        encolar(f.slice(0, f.size, mime), reto, "foto");
+        encolar(f.slice(0, f.size, mime), reto, "foto", null);
       });
     } else if (mime.indexOf("video/") === 0) {
+      if (cupoDe("video") <= 0) { avisoLimite("video"); return Promise.resolve(); }
       var limiteS = cfg.maxVideoSeg;
-      duracionVideo(f).then(function (seg) {
+      return duracionVideo(f).then(function (seg) {
         if (seg > limiteS + 0.6) return aviso(t("Ese video dura " + Math.round(seg) + " s. El máximo es " + limiteS + " s: grábalo desde aquí o recórtalo.",
           "That video is " + Math.round(seg) + " s long. The limit is " + limiteS + " s: record it here or trim it."), "error");
         if (f.size > cfg.maxVideoMB * 1048576) return aviso(t("Ese video pesa más de " + cfg.maxVideoMB + " MB. Grábalo desde aquí y saldrá más liviano.",
@@ -374,10 +409,10 @@
     } else {
       aviso(t("Solo se pueden subir fotos o videos.", "Only photos or videos can be uploaded."), "error");
     }
+    return Promise.resolve();
   }
 
-  function achicarFoto(f) {
-    var MAX = 2048;
+  function achicarFoto(f, MAX, calidad) {
     var cargar = window.createImageBitmap
       ? createImageBitmap(f, { imageOrientation: "from-image" }).catch(function () { return createImageBitmap(f); })
       : new Promise(function (ok, mal) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = mal; i.src = URL.createObjectURL(f); });
@@ -386,7 +421,7 @@
       var c = document.createElement("canvas");
       c.width = Math.round(w * k); c.height = Math.round(h * k);
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      return new Promise(function (ok, mal) { c.toBlob(function (b) { b ? ok(b) : mal(); }, "image/jpeg", 0.85); });
+      return new Promise(function (ok, mal) { c.toBlob(function (b) { b ? ok(b) : mal(); }, "image/jpeg", calidad); });
     });
   }
 
@@ -426,7 +461,7 @@
   }
 
   function abrirGrabadora(reto) {
-    if (cupo() <= 0) return;
+    if (cupoDe("video") <= 0) return avisoLimite("video");
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
       // Sin grabadora en la página: la cámara del celular, y se revisa la
       // duración después.
@@ -546,16 +581,16 @@
   }
   function guardarEnDB(c) {
     if (!db) return;
-    try { tx("readwrite").put({ id: c.id, blob: c.blob, reto: c.reto, tipo: c.tipo, creado: c.creado }); } catch (e) {}
+    try { tx("readwrite").put({ id: c.id, blob: c.blob, mini: c.mini || null, reto: c.reto, tipo: c.tipo, creado: c.creado }); } catch (e) {}
   }
   function sacarDeCola(id) {
     cola = cola.filter(function (c) { if (c.id === id && c.url) URL.revokeObjectURL(c.url); return c.id !== id; });
     if (db) try { tx("readwrite").delete(id); } catch (e) {}
   }
 
-  function encolar(blob, reto, tipo) {
-    if (cupo() <= 0) return aviso(t("Ya llegaste al máximo de archivos.", "You've reached the file limit."), "error");
-    var c = { id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), blob: blob, reto: reto.id, tipo: tipo,
+  function encolar(blob, reto, tipo, mini) {
+    if (cupoDe(tipo) <= 0) return avisoLimite(tipo);
+    var c = { id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), blob: blob, mini: mini || null, reto: reto.id, tipo: tipo,
       creado: Date.now(), url: URL.createObjectURL(blob), progreso: null };
     cola.push(c);
     guardarEnDB(c);
@@ -573,6 +608,7 @@
     clearTimeout(temporizador);
     subirUno(c).then(function (e) {
       subiendo = false; espera = 0;
+      if (c.mini && e.subido) subirMini(e.subido, c.mini);
       sacarDeCola(c.id);
       est = e;
       pintar();
@@ -597,6 +633,14 @@
     });
   }
   window.addEventListener("online", function () { espera = 0; procesarCola(); });
+
+  // La miniatura es un extra: si falla, la galería usa la foto completa.
+  function subirMini(archivoId, mini, intento) {
+    fetch(API + "/api/mini/" + archivoId + "?id=" + encodeURIComponent(miId), { method: "PUT", headers: { "Content-Type": "image/jpeg" }, body: mini })
+      .then(function (r) { if (!r.ok && r.status >= 500) throw 0; }).catch(function () {
+        if ((intento || 0) < 3) setTimeout(function () { subirMini(archivoId, mini, (intento || 0) + 1); }, 5000);
+      });
+  }
 
   function subirUno(c) {
     return new Promise(function (ok, mal) {
