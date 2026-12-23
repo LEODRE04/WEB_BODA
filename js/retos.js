@@ -181,8 +181,8 @@
       el("div", { class: "section-kicker sage", text: t("Retos de la fiesta", "Party challenges") }),
       el("h1", { class: "section-title", text: est ? t("¡Hola, " + est.nombre.split(" ")[0] + "!", "Hi, " + est.nombre.split(" ")[0] + "!") : t("Gira la ruleta", "Spin the wheel") }),
       el("p", { class: "retos-lede", text: t(
-        "Te tocan " + cfg.retosPorPersona + " retos. Cúmplelos durante la fiesta y comparte la foto o el video aquí: así André y Krisli verán la boda con tus ojos.",
-        "You get " + cfg.retosPorPersona + " challenges. Complete them during the party and share the photo or video here, so André and Krisli can see the wedding through your eyes.") }),
+        "Te tocan " + cfg.retosPorPersona + " retos. Diviértete cumpliéndolos durante la fiesta y sube la foto o el video como prueba: así André y Krisli verán la boda con tus ojos.",
+        "You get " + cfg.retosPorPersona + " challenges. Have fun doing them during the party and upload the photo or video as proof, so André and Krisli can see the wedding through your eyes.") }),
     ]);
   }
 
