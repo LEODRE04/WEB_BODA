@@ -111,6 +111,44 @@
     pintar();
   }
 
+  // ——— video de bienvenida ———
+  // Sale apenas escanean, una sola vez por celular (localStorage
+  // fiesta_intro). Los celulares solo reproducen solos los videos sin
+  // sonido: arranca en silencio, con "Toca para activar el sonido" y
+  // "Saltar". Al terminar (o al saltar) queda la página de retos.
+  function mostrarIntro(forzar) {
+    // Antes de activar los retos no se gasta: si no, el día de la boda ya
+    // no saldría para quien abrió el link antes.
+    if (!API || (!forzar && leer("fiesta_intro"))) return;
+    guardar("fiesta_intro", "1");
+    var v = el("video", { class: "intro-video", src: "video/intro-retos.mp4", poster: "video/intro-retos.jpg",
+      playsinline: true, autoplay: true, muted: true, preload: "auto" });
+    v.muted = true;
+    var sonido = el("button", { type: "button", class: "intro-btn intro-sonido", text: "🔊 " + t("Toca para activar el sonido", "Tap for sound") });
+    var saltar = el("button", { type: "button", class: "intro-btn intro-saltar", text: t("Saltar", "Skip") + " ›" });
+    var caja = el("div", { class: "intro", role: "dialog", "aria-modal": "true", "aria-label": t("Video de bienvenida", "Welcome video") }, [v, sonido, saltar]);
+    function cerrar() {
+      v.pause();
+      caja.classList.add("is-saliendo");
+      setTimeout(function () { caja.remove(); document.body.classList.remove("intro-abierta"); }, 400);
+    }
+    sonido.addEventListener("click", function () {
+      v.muted = false;
+      if (v.ended || v.currentTime > v.duration - 0.5) v.currentTime = 0;
+      v.play().catch(function () {});
+      sonido.remove();
+    });
+    // Tocar el video también activa el sonido (es lo que la gente hace).
+    v.addEventListener("click", function () { if (v.muted) sonido.click(); });
+    saltar.addEventListener("click", cerrar);
+    v.addEventListener("ended", cerrar);
+    v.addEventListener("error", cerrar);
+    document.body.classList.add("intro-abierta");
+    document.body.appendChild(caja);
+    var p = v.play();
+    if (p && p.catch) p.catch(function () { /* sin autoplay: se ve el póster y el botón de sonido lo arranca */ });
+  }
+
   // ——— arranque ———
   function iniciar() {
     if (!API) {
@@ -162,6 +200,8 @@
     if (!est.puedeGirar || est.retos.length) raiz.appendChild(tarjetaLibre());
     raiz.appendChild(bloqueMios());
     raiz.appendChild(el("p", { class: "retos-pie" }, [
+      el("button", { type: "button", class: "retos-link", text: t("Ver el video otra vez", "Watch the video again"), onclick: function () { mostrarIntro(true); } }),
+      " · ",
       t("¿No eres " + est.nombre + "? ", "Not " + est.nombre + "? "),
       el("button", { type: "button", class: "retos-link", text: t("Cambiar nombre", "Change name"), onclick: function () {
         var nuevo = prompt(t("¿Cómo te llamas?", "What's your name?"), est.nombre);
@@ -675,5 +715,6 @@
     pintarTodo();
   };
 
+  mostrarIntro();
   iniciar();
 })();
