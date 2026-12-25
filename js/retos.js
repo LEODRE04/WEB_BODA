@@ -1,12 +1,13 @@
 /* retos.js — los retos de la fiesta (retos.html).
 
-   Flujo (diseño del prototipo "Retos de la fiesta — flujo corto"): un
-   toque a la ruleta reparte los 2 retos → tarjetas para deslizar (reto 1,
-   reto 2, momento libre) → al compartir la primera foto se pide el nombre
-   → "¡Reto cumplido!". Abajo, la bandeja con lo compartido. Límites por
-   celular: 5 videos (se ve el contador) y 20 fotos (no se menciona hasta
-   llegar; ahí recién sale el link al Drive). Las fotos de todos se ven
-   en fotos.html. Backend: el Worker de worker/ (R2 + D1).
+   Flujo (propuesta "Retos de la fiesta — nueva propuesta" en Claude
+   Design): bienvenida con el video → un toque a la ruleta reparte los 2
+   retos → lista de tarjetas (reto 1, reto 2 y "¿Viste otro momento
+   lindo?"); al tocar una salen las formas de compartir → la primera vez
+   se pide el nombre → pantalla "¡Hecho!" con la polaroid y cómo va la
+   subida. Límites por celular: 5 videos (se ve cuántos quedan) y 20 fotos
+   (no se menciona hasta llegar; ahí recién sale el link al Drive). Las
+   fotos de todos se ven en fotos.html. Backend: el Worker de worker/.
 
    - Quién es: un uuid que se guarda en este celular (localStorage
      fiesta_id).
@@ -107,48 +108,84 @@
   }
   // Al llegar al tope: hoja con el link al Drive (si hay).
   function avisoLimite(tipo) {
-    if (document.querySelector(".rk-hoja")) return;
+    if (document.querySelector(".rk-hoja, .rk-lim-p")) return;
     limiteVisto[tipo === "video" ? "video" : "foto"] = true;
     hojaLimite(tipo === "video" ? "video" : "foto");
   }
 
   // ——— video de bienvenida ———
   // Sale apenas escanean, una sola vez por celular (localStorage
-  // fiesta_intro): el póster con un botón grande "Ver el video". Al tocarlo
-  // se reproduce CON sonido (el toque lo permite en los celulares) y trae
-  // los subtítulos dentro, por si en la fiesta no se escucha. "Saltar"
-  // lleva directo a los retos.
+  // fiesta_intro). Primero la portada (foto de los novios, "Ver el video"
+  // · "Saltar al juego"); al tocar se reproduce CON sonido (el toque lo
+  // permite en los celulares) y con los subtítulos dentro, por si en la
+  // fiesta no se escucha. Arriba, la barra con el tiempo y pausa.
   function mostrarIntro(forzar) {
     // Antes de activar los retos no se gasta: si no, el día de la boda ya
     // no saldría para quien abrió el link antes.
     if (!API || (!forzar && leer("fiesta_intro"))) return;
     guardar("fiesta_intro", "1");
-    var v = el("video", { class: "intro-video", src: "video/intro-retos.mp4", poster: "video/intro-retos.jpg",
-      playsinline: true, preload: "auto" });
-    var ver = el("button", { type: "button", class: "intro-ver" }, [
-      el("span", { class: "intro-ver-ico", "aria-hidden": "true", text: "▶" }),
-      el("span", { class: "intro-ver-txt", text: t("Ver el video", "Watch the video") }),
-      el("span", { class: "intro-ver-sub", text: t("20 segundos · con sonido y subtítulos", "20 seconds · with sound and subtitles") }),
+    var v = el("video", { class: "iv-video", src: "video/intro-retos.mp4", poster: "video/intro-retos.jpg", playsinline: true, preload: "auto" });
+    var barra = el("span", { class: "iv-barra-llena" });
+    var tiempo = el("span", { class: "iv-tiempo", text: "0:00 / 0:20" });
+    var pausa = el("button", { type: "button", class: "iv-pausa", "aria-label": t("Pausar", "Pause") });
+    function icoPausa(enPausa) {
+      pausa.innerHTML = enPausa
+        ? '<svg width="16" height="16" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 1l6.5 4-6.5 4z" fill="currentColor"/></svg>'
+        : '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor"/></svg>';
+      pausa.setAttribute("aria-label", enPausa ? t("Seguir", "Play") : t("Pausar", "Pause"));
+    }
+    icoPausa(false);
+    var saltar = function (cls) { return el("button", { type: "button", class: cls, text: t("Saltar al juego", "Skip to the game") }); };
+    var ver = el("button", { type: "button", class: "rk-btn iv-ver" }, [
+      el("span", { "aria-hidden": "true" }), t("Ver el video", "Watch the video")]);
+    ver.firstChild.innerHTML = '<svg width="16" height="16" viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg>';
+    var portada = el("div", { class: "iv-portada" }, [
+      el("img", { class: "iv-foto", src: "img/retos-bienvenida.jpg", alt: t("André y Krisli abrazados en un parque", "André and Krisli hugging in a park") }),
+      el("div", { class: "iv-degradado", "aria-hidden": "true" }),
+      el("div", { class: "iv-abajo" }, [
+        el("p", { class: "rk-kicker", text: t("Un mensajito de", "A little message from") }),
+        el("h1", { class: "iv-nombres", text: "André & Krisli" }),
+        el("p", { class: "iv-fecha", text: t("Sábado 9 de enero · Lima", "Saturday, January 9 · Lima") }),
+        ver,
+        el("p", { class: "iv-nota", text: t("20 segundos · con sonido y subtítulos", "20 seconds · with sound and subtitles") }),
+        saltar("rk-link iv-saltar"),
+      ]),
     ]);
-    var saltar = el("button", { type: "button", class: "intro-btn intro-saltar", text: t("Saltar", "Skip") + " ›" });
-    var caja = el("div", { class: "intro", role: "dialog", "aria-modal": "true", "aria-label": t("Video de bienvenida", "Welcome video") }, [v, ver, saltar]);
+    var reproductor = el("div", { class: "iv-reproductor", hidden: true }, [
+      v,
+      el("div", { class: "iv-fade", "aria-hidden": "true" }),
+      el("div", { class: "iv-arriba" }, [el("span", { class: "iv-barra" }, [barra]), tiempo]),
+      pausa,
+      el("div", { class: "iv-pie" }, [
+        el("span", { class: "iv-sonido", text: t("Con sonido · subtítulos incluidos", "With sound · subtitles included") }),
+        saltar("rk-link iv-saltar2"),
+      ]),
+    ]);
+    var caja = el("div", { class: "iv", role: "dialog", "aria-modal": "true", "aria-label": t("Video de bienvenida", "Welcome video") }, [portada, reproductor]);
+    function mmss(x) { x = Math.max(0, Math.floor(x || 0)); return Math.floor(x / 60) + ":" + String(x % 60).padStart(2, "0"); }
+    v.addEventListener("timeupdate", function () {
+      var d = v.duration || 20;
+      barra.style.width = Math.min(100, v.currentTime / d * 100) + "%";
+      tiempo.textContent = mmss(v.currentTime) + " / " + mmss(d);
+    });
     function cerrar() {
       v.pause();
       caja.classList.add("is-saliendo");
       setTimeout(function () { caja.remove(); document.body.classList.remove("intro-abierta"); }, 400);
     }
     function play() {
-      ver.hidden = true;
+      portada.hidden = true; reproductor.hidden = false;
       v.muted = false;
       if (v.ended) v.currentTime = 0;
-      v.play().catch(function () { ver.hidden = false; });
+      v.play().then(function () { icoPausa(false); }, function () { icoPausa(true); });
     }
+    function alternar() { if (v.paused) play(); else { v.pause(); icoPausa(true); } }
     ver.addEventListener("click", play);
-    // Tocar el video lo pausa o lo sigue.
-    v.addEventListener("click", function () { if (v.paused) play(); else { v.pause(); ver.hidden = false; } });
-    saltar.addEventListener("click", cerrar);
+    pausa.addEventListener("click", alternar);
+    v.addEventListener("click", alternar);
+    caja.querySelectorAll(".iv-saltar, .iv-saltar2").forEach(function (b) { b.addEventListener("click", cerrar); });
     v.addEventListener("ended", cerrar);
-    v.addEventListener("error", cerrar);
+    v.addEventListener("error", function () { if (!reproductor.hidden) cerrar(); });
     document.body.classList.add("intro-abierta");
     document.body.appendChild(caja);
   }
@@ -213,21 +250,20 @@
 
   var repartir = false;   // las tarjetas entran "repartidas" solo justo después de girar
   function pintar() {
-    var carril = raiz.querySelector(".rk-carril"), x = carril ? carril.scrollLeft : 0;
+    var y = window.scrollY;
     raiz.innerHTML = "";
     if (!est || !est.retos.length) { raiz.className = "retos rk-inicio"; raiz.appendChild(pantallaRuleta()); return; }
     raiz.className = "retos rk-app";
     raiz.appendChild(pantallaRetos());
-    var nuevo = raiz.querySelector(".rk-carril");
-    if (nuevo && x) nuevo.scrollLeft = x;
+    if (!repartir) window.scrollTo(0, y);
     repartir = false;
   }
 
   // ——— 1 · ruleta: un toque, salen los dos retos ———
   function pantallaRuleta() {
     var cats = cfg.categorias, n = cats.length, paso = 360 / n;
-    var fondos = ["#ffffff", "#f0fae1", "#faf8f1", "#fff2eb"];
-    var stops = cats.map(function (c, i) { return fondos[i % 4] + " " + (i * paso) + "deg " + ((i + 1) * paso) + "deg"; }).join(",");
+    var fondos = ["#ffffff", "#f0fae1"];
+    var stops = cats.map(function (c, i) { return fondos[i % 2] + " " + (i * paso) + "deg " + ((i + 1) * paso) + "deg"; }).join(",");
     var gajos = cats.map(function (c, i) {
       return el("div", { class: "rk-gajo", style: "transform: rotate(" + (i * paso + paso / 2) + "deg)" }, [
         el("span", { class: "rk-punto" }, [ico(IC[c.id] || IC.detalle, 26, 1.5)]),
@@ -243,17 +279,20 @@
     pin.setAttribute("class", "rk-pin"); pin.setAttribute("viewBox", "0 0 30 40"); pin.setAttribute("aria-hidden", "true");
     pin.innerHTML = '<path d="M15 39 3 14a12 12 0 1 1 24 0z" fill="#56633f"></path><circle cx="15" cy="12" r="4.5" fill="#faf8f1"></circle>';
     var chips = el("div", { class: "rk-chips", "aria-live": "polite" });
-    var texto = el("p", { class: "rk-gira", text: t("Gira y descubre tus " + cfg.retosPorPersona + " retos", "Spin and get your " + cfg.retosPorPersona + " challenges") });
+    var titulo = el("h1", { class: "rk-h1", text: t("Gira la ruleta", "Spin the wheel") });
+    var texto = el("p", { class: "rk-gira", text: t("Te tocan " + cfg.retosPorPersona + " retos para esta noche.", "You'll get " + cfg.retosPorPersona + " challenges for tonight.") });
     var boton = el("button", { type: "button", class: "rk-btn", text: t("Girar la ruleta", "Spin the wheel") });
-    var pista = el("p", { class: "rk-pista", text: t("Fotos o videos de hasta " + cfg.maxVideoSeg + " s", "Photos or videos up to " + cfg.maxVideoSeg + " s") });
-    var abajo = el("div", { class: "rk-abajo" }, [texto, boton, pista]);
+    var abajo = el("div", { class: "rk-abajo" }, [el("p", { class: "rk-kicker", text: t("Retos de la fiesta", "Party challenges") }), titulo, texto, boton]);
+    var abajoInicial = Array.prototype.slice.call(abajo.childNodes);
 
     function girarYa() {
       if (tocar.disabled) return;
       tocar.disabled = true; boton.disabled = true;
       vaiven.classList.remove("vaiven");
       vibrar(20);
-      abajo.replaceChildren(el("p", { class: "rk-girando", text: t("Girando…", "Spinning…") }));
+      titulo.textContent = t("Girando…", "Spinning…");
+      texto.textContent = t("Mira dónde para…", "See where it stops…");
+      boton.hidden = true;
       // Mientras responde el servidor la rueda ya va girando.
       rueda.style.transition = "transform 1.2s cubic-bezier(.5,0,1,1)";
       giro += 360; rueda.style.transform = "rotate(" + giro + "deg)";
@@ -271,7 +310,8 @@
           gajos[i].classList.add("is-on"); vibrar(30);
           var c = cats[i];
           chips.appendChild(el("span", { class: "rk-chip pop" }, [ico(IC[c.id] || IC.detalle, 18, 1.6), t(c.es, c.en)]));
-          abajo.replaceChildren(el("p", { class: "rk-girando", text: k ? t("¡Listo! Estos son tus retos", "Done! Here are your challenges") : t("Uno más…", "One more…") }));
+          titulo.textContent = k ? t("¡Listo!", "Done!") : t("Uno más…", "One more…");
+          texto.textContent = k ? t("Estos son tus retos", "Here are your challenges") : t("Ya salió tu primer reto", "Your first challenge is in");
         }
         setTimeout(function () {
           rueda.style.transition = quieto ? "none" : "transform 3s cubic-bezier(.12,.72,.08,1)";
@@ -288,16 +328,18 @@
         }, Math.max(0, 1200 - (Date.now() - inicio)));
       }, function (err) {
         tocar.disabled = false; boton.disabled = false;
-        abajo.replaceChildren(texto, boton, pista);
+        abajo.replaceChildren.apply(abajo, abajoInicial);
+        titulo.textContent = t("Gira la ruleta", "Spin the wheel"); boton.hidden = false;
+        texto.textContent = t("Te tocan " + cfg.retosPorPersona + " retos para esta noche.", "You'll get " + cfg.retosPorPersona + " challenges for tonight.");
         aviso(err.message || t("No se pudo girar. Revisa tu señal.", "Couldn't spin. Check your signal."), "error");
       });
     }
     tocar.addEventListener("click", girarYa);
     boton.addEventListener("click", girarYa);
 
-    return el("div", { class: "rk-pantalla" }, [
-      el("p", { class: "rk-kicker", text: t("Retos de la fiesta", "Party challenges") }),
-      el("h1", { class: "rk-titulo", text: "André & Krisli" }),
+    return el("div", { class: "rk-pantalla rk-inicio-p" }, [
+      el("img", { class: "rk-flor rk-flor-1", src: "img/floral-corner.webp", alt: "", "aria-hidden": "true" }),
+      el("img", { class: "rk-flor rk-flor-2", src: "img/floral-corner.webp", alt: "", "aria-hidden": "true" }),
       el("div", { class: "rk-ruleta" }, [el("div", { class: "rk-halo", "aria-hidden": "true" }), vaiven, pin,
         el("div", { class: "rk-centro", "aria-hidden": "true", text: "A&K" })]),
       chips, abajo,
@@ -322,30 +364,26 @@
       : el("img", { class: cls, src: a.src, alt: "", loading: "lazy" });
   }
 
+  var FOTOS_URL = PRUEBA ? "fotos.html?prueba=1" : "fotos.html";
+  function retosPendientes() { return est.retos.filter(function (r) { return !archivosDe(r.id).length; }); }
+
   function pantallaRetos() {
     var nombre = primerNombre();
-    var lista = est.retos.concat([LIBRE]);
-    var carril = el("div", { class: "rk-carril" });
-    var puntos = el("div", { class: "rk-puntos", "aria-hidden": "true" });
-    lista.forEach(function (r, i) {
-      carril.appendChild(tarjeta(r, i, est.retos.length));
-      puntos.appendChild(el("span", { class: i ? "" : "is-on" }));
-    });
-    carril.addEventListener("scroll", function () {
-      var card = carril.firstElementChild; if (!card) return;
-      var i = Math.round(carril.scrollLeft / (card.offsetWidth + 14));
-      Array.prototype.forEach.call(puntos.children, function (p, k) { p.className = k === i ? "is-on" : ""; });
-    }, { passive: true });
+    var lista = el("div", { class: "rk-lista" });
+    est.retos.forEach(function (r, i) { lista.appendChild(tarjeta(r, i)); });
+    var quedanV = cupoDe("video");
     return el("div", { class: "rk-pantalla rk-retos" }, [
       el("div", { class: "rk-cab" + (repartir ? " entra" : "") }, [
-        el("div", { class: "rk-mini" + (repartir ? " mini" : ""), "aria-hidden": "true" }),
-        el("div", {}, [
-          el("h1", { class: "rk-hola", text: nombre ? t("Hola, " + nombre, "Hi, " + nombre) : t("Tus retos", "Your challenges") }),
-          el("p", { class: "rk-desliza", text: t("Desliza para ver el otro", "Swipe to see the next") }),
-        ]),
+        el("p", { class: "rk-kicker", text: nombre ? t("Hola, " + nombre, "Hi, " + nombre) : t("Retos de la fiesta", "Party challenges") }),
+        el("a", { class: "rk-fotos-btn", href: FOTOS_URL }, [ico(IC.grilla, 18, 1.7), t("Fotos de todos", "Everyone's photos")]),
       ]),
-      carril, puntos,
-      bandeja(),
+      el("h1", { class: "rk-h1 rk-h1-izq" + (repartir ? " entra" : "") }, [t("Tus retos de ", "Your challenges for "), el("em", { text: t("esta noche", "tonight") })]),
+      lista,
+      tarjetaLibre(),
+      compartido(),
+      el("p", { class: "rk-cupo", text: quedanV
+        ? t("Te quedan " + quedanV + (quedanV === 1 ? " video" : " videos") + " · hasta " + cfg.maxVideoSeg + " s cada uno", quedanV + (quedanV === 1 ? " video" : " videos") + " left · up to " + cfg.maxVideoSeg + " s each")
+        : t("Ya usaste tus " + est.maxVideos + " videos · las fotos siguen sumando", "You've used your " + est.maxVideos + " videos · photos still count") }),
       el("p", { class: "retos-pie" }, [
         el("button", { type: "button", class: "retos-link", text: t("Ver el video otra vez", "Watch the video again"), onclick: function () { mostrarIntro(true); } }),
         nombre ? " · " : null,
@@ -357,54 +395,71 @@
     ]);
   }
 
-  function tarjeta(reto, i, nRetos) {
-    var libre = reto.id === "libre";
+  // Tarjeta de un reto: se toca entera y abre las opciones (foto, video,
+  // galería). Cumplida: sello rosa y las miniaturas de lo que subió.
+  function tarjeta(reto, i) {
     var hechos = archivosDe(reto.id), hecho = hechos.length > 0;
-    var tipo = reto.tipo;
-    var art = el("article", { class: "rk-card" + (libre ? " is-libre" : "") + (hecho ? " is-hecho" : "") + (repartir ? " reparte" : ""), style: repartir ? "animation-delay:" + i * 110 + "ms" : null });
-    art.appendChild(el("p", { class: "rk-num", text: libre ? t("Algo más", "Something else") : t("Reto " + (i + 1) + " de " + nRetos, "Challenge " + (i + 1) + " of " + nRetos) }));
-    if (!hecho && libre) {
-      // Dos polaroids vacías con un corazón y una hoja: invita a sumar lo suyo.
-      art.appendChild(el("div", { class: "rk-polas", "aria-hidden": "true" }, [
-        el("span", { class: "rk-pola rk-pola-1" }, [ico(IC.familia, 26, 1.4)]),
-        el("span", { class: "rk-pola rk-pola-2" }, [ico(IC.libre, 26, 1.4)]),
-      ]));
-      art.appendChild(el("p", { class: "rk-txt", text: t("¿Viste otro momento lindo?", "Saw another lovely moment?") }));
-      art.appendChild(el("p", { class: "rk-sub", text: t("Súbelo aunque no sea un reto: lo que te haya hecho sonreír.", "Share it even if it's not a challenge: anything that made you smile.") }));
-    } else if (!hecho) {
-      art.appendChild(el("div", { class: "rk-ico" }, [ico(IC[reto.cat] || IC.libre, 34, 1.4)]));
-      art.appendChild(el("p", { class: "rk-txt", text: textoReto(reto) }));
-    } else {
-      art.appendChild(el("div", { class: "rk-polaroid-caja" }, [
-        el("div", { class: "rk-polaroid pop" }, [miniatura(hechos[0], "rk-polaroid-img")]),
-        el("span", { class: "rk-sello sello" }, [ico(IC.check, 26, 2.2)]),
-      ]));
-      art.appendChild(el("p", { class: "rk-cumplido", text: libre ? t("Gracias por compartir", "Thanks for sharing") : t("Cumplido", "Done") }));
-      art.appendChild(el("p", { class: "rk-txt-chico", text: textoReto(reto) }));
-    }
-    art.appendChild(el("span", { class: "rk-tag", text: etiquetaTipo(tipo) }));
-    art.appendChild(el("div", { class: "rk-espacio" }));
-    var claseBtn = "rk-accion" + (hecho ? " is-otra" : "");
-    if (tipo === "foto") art.appendChild(el("button", { type: "button", class: claseBtn, onclick: function () { elegirArchivo(reto, "image/*", true); } },
-      [ico(IC.camara, 24, 1.7), hecho ? t("Otra foto", "Another photo") : t("Tomar foto", "Take photo")]));
-    else if (tipo === "video") art.appendChild(el("button", { type: "button", class: claseBtn, onclick: function () { abrirGrabadora(reto); } },
-      [ico(IC.video, 24, 1.7), hecho ? t("Otro video", "Another video") : t("Grabar video", "Record video")]));
-    else art.appendChild(el("div", { class: "rk-dos" }, [
-      el("button", { type: "button", class: claseBtn, onclick: function () { elegirArchivo(reto, "image/*", true); } }, [ico(IC.camara, 22, 1.7), t("Foto", "Photo")]),
-      el("button", { type: "button", class: claseBtn, onclick: function () { abrirGrabadora(reto); } }, [ico(IC.video, 22, 1.7), t("Video", "Video")]),
-    ]));
-    art.appendChild(el("button", { type: "button", class: "rk-galeria", text: tipo === "video" ? t("o elige de tu galería", "or pick from your gallery") : t("o elige varias de tu galería", "or pick several from your gallery"),
-      onclick: function () { elegirArchivo(reto, tipo === "foto" ? "image/*" : tipo === "video" ? "video/*" : "image/*,video/*", false); } }));
-    return art;
+    var pie = hecho
+      ? el("span", { class: "rk-card-mios" }, hechos.slice(0, 3).map(function (a) { return miniatura(a, "rk-card-mini"); }).concat([
+          el("span", { text: t("Subir otra", "Add another") })]))
+      : el("span", { class: "rk-card-tipo", text: etiquetaTipo(reto.tipo) });
+    return el("button", { type: "button", class: "rk-card" + (hecho ? " is-hecho" : "") + (repartir ? " reparte" : ""),
+      style: repartir ? "animation-delay:" + i * 110 + "ms" : null, onclick: function () { hojaCaptura(reto, t("Reto 0" + (i + 1), "Challenge 0" + (i + 1))); } }, [
+      el("span", { class: "rk-card-top" }, [
+        el("span", { class: "rk-card-num" }, [ico(IC[reto.cat] || IC.detalle, 16, 1.7), t("Reto 0" + (i + 1), "Challenge 0" + (i + 1))]),
+        hecho ? el("span", { class: "rk-chip-hecho sello", text: t("Cumplido", "Done") }) : null,
+      ]),
+      el("span", { class: "rk-card-txt", text: textoReto(reto) }),
+      el("span", { class: "rk-card-pie" }, [pie, el("span", { class: "rk-card-cam", "aria-hidden": "true" }, [ico(hecho ? "M12 5v14M5 12h14" : reto.tipo === "video" ? IC.video : IC.camara, 20, 2)])]),
+    ]);
   }
 
-  // ——— bandeja de abajo: lo que compartiste ———
-  function bandeja() {
-    var maxV = est.maxVideos, usadosV = maxV - cupoDe("video");
+  function tarjetaLibre() {
+    var hechos = archivosDe("libre");
+    var polas = hechos.length
+      ? hechos.slice(0, 2).map(function (a, k) { return el("span", { class: "rk-pola rk-pola-" + (k + 1) }, [miniatura(a, "rk-pola-img")]); })
+      : [el("span", { class: "rk-pola rk-pola-1" }, [ico(IC.familia, 20, 1.5)]), el("span", { class: "rk-pola rk-pola-2" }, [ico(IC.libre, 20, 1.5)])];
+    return el("button", { type: "button", class: "rk-libre" + (repartir ? " reparte" : ""), style: repartir ? "animation-delay:220ms" : null,
+      onclick: function () { hojaCaptura(LIBRE, t("Algo más", "Something else")); } }, [
+      el("span", { class: "rk-polas", "aria-hidden": "true" }, polas),
+      el("span", { class: "rk-libre-txt" }, [
+        el("span", { class: "rk-libre-tit", text: t("¿Viste otro momento lindo?", "Saw another lovely moment?") }),
+        el("span", { class: "rk-libre-sub", text: hechos.length ? t("Gracias · puedes subir más", "Thanks · you can add more") : t("Súbelo aunque no sea un reto", "Share it even if it's not a challenge") }),
+      ]),
+      el("span", { class: "rk-card-cam", "aria-hidden": "true" }, [ico("M12 5v14M5 12h14", 18, 2.2)]),
+    ]);
+  }
+
+  // Hoja con las formas de compartir para un reto.
+  function hojaCaptura(reto, etiqueta) {
+    var tipo = reto.tipo, h;
+    function op(cls, icono, texto, fn) {
+      return el("button", { type: "button", class: cls, onclick: function () { h.cerrar(); fn(); } }, [ico(icono, 22, 1.8), texto]);
+    }
+    var hijos = [
+      el("p", { class: "rk-kicker", text: etiqueta }),
+      el("p", { class: "rk-hoja-tit", text: reto.id === "libre" ? t("¿Viste otro momento lindo?", "Saw another lovely moment?") : textoReto(reto) }),
+    ];
+    if (tipo !== "video") hijos.push(op("rk-btn", IC.camara, t("Tomar foto", "Take a photo"), function () { elegirArchivo(reto, "image/*", true); }));
+    if (tipo !== "foto") hijos.push(op(tipo === "video" ? "rk-btn" : "rk-btn rk-btn-2", IC.video, t("Grabar video · hasta " + cfg.maxVideoSeg + " s", "Record video · up to " + cfg.maxVideoSeg + " s"), function () { abrirGrabadora(reto); }));
+    hijos.push(op("rk-link rk-link-ico", IC.grilla, tipo === "video" ? t("Elegir de tu galería", "Pick from your gallery") : t("Elegir de tu galería (varias)", "Pick from your gallery (several)"),
+      function () { elegirArchivo(reto, tipo === "foto" ? "image/*" : tipo === "video" ? "video/*" : "image/*,video/*", false); }));
+    h = hoja(hijos);
+  }
+
+  // ——— lo que compartiste (solo si hay algo) ———
+  function estadoSubida() {
     var pendientes = cola.filter(function (c) { return !c.error; });
-    var sinSenal = pendientes.length && (espera > 0 || navigator.onLine === false);
-    var titulo = sinSenal ? t("Sin señal · se sube solito", "No signal · it'll upload on its own")
-      : pendientes.length ? t("Subiendo…", "Uploading…") : t("Lo que compartiste", "What you've shared");
+    if (!pendientes.length) return { tipo: "listo" };
+    if (espera > 0 || navigator.onLine === false) return { tipo: "sin", n: pendientes.length };
+    var total = 0; pendientes.forEach(function (c) { total += c.progreso || 0; });
+    return { tipo: "sube", n: pendientes.length, pct: Math.round(total / pendientes.length * 100) };
+  }
+  function compartido() {
+    if (!cola.length && !est.archivos.length) return null;
+    var e = estadoSubida();
+    var titulo = e.tipo === "sin" ? t("Sin señal · se sube solito", "No signal · it'll upload on its own")
+      : e.tipo === "sube" ? t("Subiendo… " + e.pct + "%", "Uploading… " + e.pct + "%") : t("Lo que compartiste", "What you've shared");
     var tira = el("div", { class: "rk-tira" });
     cola.slice().reverse().forEach(function (c) {
       var p = c.progreso != null ? Math.round(c.progreso * 100) : 0;
@@ -423,16 +478,11 @@
         el("span", { class: "rk-ok" }, [ico(IC.check, 11, 3)]),
       ]));
     });
-    if (!tira.children.length) tira.appendChild(el("p", { class: "rk-vacio", text: t("Aquí aparecerá lo que compartas.", "What you share will show up here.") }));
     var tope = cupoDe("foto") <= 0 || cupoDe("video") <= 0;
-    return el("section", { class: "rk-bandeja mios" }, [
-      el("div", { class: "rk-bandeja-cab" }, [
-        el("p", { class: "rk-bandeja-tit" + (sinSenal ? " is-alerta" : ""), text: titulo }),
-        el("span", { class: "rk-contador", "aria-label": t("Videos: " + usadosV + " de " + maxV, "Videos: " + usadosV + " of " + maxV) }, [ico(IC.video, 18, 1.7), usadosV + " / " + maxV]),
-      ]),
+    return el("section", { class: "rk-mios mios" }, [
+      el("p", { class: "rk-mios-tit" + (e.tipo === "sin" ? " is-alerta" : ""), text: titulo }),
       tira,
       tope && DRIVE ? el("a", { class: "rk-drive", href: DRIVE, target: "_blank", rel: "noopener", text: t("¿Tienes más? Súbelas a nuestro Drive →", "Got more? Upload them to our Drive →") }) : null,
-      el("a", { class: "rk-ver", href: PRUEBA ? "fotos.html?prueba=1" : "fotos.html" }, [ico(IC.grilla, 20, 1.6), t("Ver las fotos de todos →", "See everyone's photos →")]),
     ]);
   }
 
@@ -442,7 +492,7 @@
       function () { aviso(t("No se pudo quitar. Revisa tu señal.", "Couldn't remove it. Check your signal."), "error"); });
   }
 
-  // ——— hojas (abajo) y celebración ———
+  // ——— hojas (abajo) y pantallas encima ———
   function hoja(hijos, alCerrar) {
     var velo = el("div", { class: "rk-velo velo" });
     var caja = el("div", { class: "rk-hoja sube", role: "dialog", "aria-modal": "true" }, [el("span", { class: "rk-asa", "aria-hidden": "true" })].concat(hijos));
@@ -453,27 +503,45 @@
     document.body.appendChild(fondo);
     return { cerrar: cerrar, caja: caja };
   }
+  function pantallaEncima(cls, hijos) {
+    var n = el("div", { class: "rk-encima " + cls, role: "dialog", "aria-modal": "true" }, hijos);
+    document.body.classList.add("rk-bloqueo");
+    document.body.appendChild(n);
+    return { nodo: n, cerrar: function () { n.remove(); if (!document.querySelector(".rk-encima, .rk-capa")) document.body.classList.remove("rk-bloqueo"); } };
+  }
+  function vistaDe(item, cls, alt) {
+    var url = item.url || URL.createObjectURL(item.blob);
+    return item.tipo === "video" ? el("video", { class: cls, src: url, muted: true, playsinline: true, autoplay: true, loop: true })
+      : el("img", { class: cls, src: url, alt: alt || "" });
+  }
 
-  // El nombre se pide recién al compartir la primera foto o video.
+  // El nombre se pide recién al compartir la primera foto o video: arriba
+  // lo que capturó, abajo "¿Cómo te llamas?".
   var porNombrar = [], hojaNombre = null;
   function pedirNombre(item) {
     porNombrar.push(item);
     if (hojaNombre) return;
-    var input = el("input", { id: "rk-nombre", class: "rk-input", autocomplete: "name", maxlength: "60", placeholder: t("Ej. Rosa Díaz", "e.g. Rosa Díaz") });
-    var boton = el("button", { type: "submit", class: "rk-btn", text: t("Enviar", "Send") });
+    var input = el("input", { id: "rk-nombre", class: "rk-input", autocomplete: "name", maxlength: "60", placeholder: t("Ej. Mariana", "e.g. Mariana") });
+    var boton = el("button", { type: "submit", class: "rk-btn", text: t("Compartir", "Share") });
     var prim = porNombrar[0];
     var form = el("form", { class: "rk-form", novalidate: true }, [
-      el("div", { class: "rk-nombre-top" }, [
-        prim.tipo === "video" ? el("video", { class: "rk-nombre-img", src: URL.createObjectURL(prim.blob), muted: true, playsinline: true })
-          : el("img", { class: "rk-nombre-img", src: URL.createObjectURL(prim.blob), alt: t("Lo que capturaste", "What you captured") }),
-        el("div", {}, [el("p", { class: "rk-que", text: t("¡Qué buena!", "Love it!") }), el("p", { class: "rk-quien", text: t("¿Quién la capturó?", "Who captured it?") })]),
-      ]),
+      el("span", { class: "rk-asa", "aria-hidden": "true" }),
+      el("h2", { class: "rk-h2", text: t("¿Cómo te llamas?", "What's your name?") }),
+      el("p", { class: "rk-form-sub", text: t("Así todos sabrán quién lo subió. Te lo preguntamos solo esta vez.", "So everyone knows who shared it. We'll only ask this once.") }),
       el("label", { for: "rk-nombre", class: "rk-label", text: t("Tu nombre", "Your name") }),
       input,
-      el("p", { class: "rk-nota", text: t("Solo te lo pedimos esta vez.", "We'll only ask once.") }),
       boton,
     ]);
-    hojaNombre = hoja([form], function () { hojaNombre = null; porNombrar = []; });
+    var etiqueta = prim.reto.id === "libre" ? t("Un momento lindo", "A lovely moment")
+      : t("Reto 0" + (est.retos.map(function (r) { return r.id; }).indexOf(prim.reto.id) + 1), "Challenge 0" + (est.retos.map(function (r) { return r.id; }).indexOf(prim.reto.id) + 1));
+    var cerrarBtn = el("button", { type: "button", class: "rk-x", "aria-label": t("Cancelar", "Cancel"), text: "✕" });
+    hojaNombre = pantallaEncima("rk-nombre-p", [
+      vistaDe(prim, "rk-nombre-img", t("Lo que capturaste", "What you captured")),
+      el("span", { class: "rk-pill", text: etiqueta }),
+      cerrarBtn,
+      form,
+    ]);
+    cerrarBtn.addEventListener("click", function () { hojaNombre.cerrar(); hojaNombre = null; porNombrar = []; });
     setTimeout(function () { input.focus(); }, 350);
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
@@ -483,7 +551,7 @@
       api("/api/inicio", { method: "POST", body: { id: miId, nombre: nombre } }).then(function (e) {
         est = e;
         var items = porNombrar; porNombrar = [];
-        hojaNombre.cerrar();
+        hojaNombre.cerrar(); hojaNombre = null;
         items.forEach(function (it) { encolar(it.blob, it.reto, it.tipo, it.mini); });
       }, function () {
         boton.disabled = false; aviso(t("No se pudo guardar. Revisa tu señal.", "Couldn't save. Check your signal."), "error");
@@ -491,65 +559,87 @@
     });
   }
 
-  var celebrarTimer = null, celebrarN = 0, celebrarReto = null, limiteVisto = {};
-  function celebrar(retoId) {
-    celebrarN++; celebrarReto = retoId;
+  // ——— ¡Hecho! ———
+  // Después de compartir: la polaroid con lo suyo, cuántos retos le quedan
+  // y cómo va la subida (se actualiza sola). "Siguiente reto" vuelve.
+  var celebrarTimer = null, celebrarN = 0, celebrarItem = null, limiteVisto = {}, hechoVivo = null;
+  function celebrar(item) {
+    celebrarN++; if (!celebrarItem) celebrarItem = item;
     clearTimeout(celebrarTimer);
     celebrarTimer = setTimeout(mostrarCelebracion, 250);
   }
   function mostrarCelebracion() {
-    var n = celebrarN, libre = celebrarReto === "libre"; celebrarN = 0;
+    var n = celebrarN, item = celebrarItem; celebrarN = 0; celebrarItem = null;
+    if (document.querySelector(".rk-hecho-p")) return;
+    var libre = item.reto === "libre", quedan = retosPendientes().length;
+    var estado = el("div", { class: "rk-estado" });
+    function pintarEstado() {
+      var e = estadoSubida();
+      estado.className = "rk-estado" + (e.tipo === "sin" ? " is-sin" : "");
+      estado.replaceChildren(
+        e.tipo === "sube" ? el("span", { class: "rk-estado-anillo", style: "background: conic-gradient(#56633f " + e.pct * 3.6 + "deg, #e8e4d8 0)" }, [el("span")])
+          : el("span", { class: "rk-estado-ico" }, [ico(e.tipo === "sin" ? "M2 8.8a15 15 0 0 1 4.2-2.6M10.7 5.1A15 15 0 0 1 22 8.8M5 12.9a10 10 0 0 1 5.2-2.7M8.5 16.4a5 5 0 0 1 7 0M12 20h.01M3 3l18 18" : IC.check, 20, 2)]),
+        el("span", {}, [
+          el("b", { text: e.tipo === "sube" ? t("Subiendo… " + e.pct + "%", "Uploading… " + e.pct + "%") : e.tipo === "sin" ? t("En espera de señal", "Waiting for signal") : t("¡Ya se subió!", "Uploaded!") }),
+          el("small", { text: e.tipo === "sube" ? t("Sigue en la fiesta, se sube solita.", "Keep partying, it uploads on its own.")
+            : e.tipo === "sin" ? t("Está guardado. Se sube apenas vuelva la señal; deja esta página abierta.", "It's saved. It'll upload when the signal is back; keep this page open.")
+            : t("Ya lo pueden ver los novios.", "The couple can see it now.") }),
+        ]));
+    }
+    pintarEstado();
     var nombre = primerNombre();
-    var hojas = [];
-    for (var j = 0; j < 14; j++) {
-      var h = ico("M5 19C5 10 10 5 19 5c0 9-5 14-14 14z", 18, 0, "hoja");
-      h.querySelector("path").setAttribute("fill", ["#aebf92", "#c9b894", "#e1eecc", "#8fa073"][j % 4]);
-      h.setAttribute("style", "left:" + ((j * 37) % 100) + "%;width:" + (12 + (j * 7) % 12) + "px;animation-duration:" + (1.6 + (j % 5) * .25) + "s;animation-delay:" + ((j * 90) % 600) + "ms");
-      hojas.push(h);
-    }
-    var capa = el("button", { type: "button", class: "rk-celebra velo", "aria-label": t("Continuar", "Continue") }, hojas.concat([
-      el("div", { class: "rk-celebra-sello" }, [el("span", { class: "onda" }), el("span", { class: "rk-celebra-check sello" }, [ico(IC.check, 58, 2)])]),
-      el("p", { class: "rk-celebra-tit entra", text: libre ? t("¡Gracias por compartir!", "Thanks for sharing!") : t("¡Reto cumplido!", "Challenge done!") }),
-      el("p", { class: "rk-celebra-sub entra", text: (nombre ? t("Gracias, " + nombre + ". ", "Thanks, " + nombre + ". ") : "") +
-        (n > 1 ? t("Tus " + n + " archivos ya van camino a los novios.", "Your " + n + " files are on their way to the couple.") : t("Ya va camino a los novios.", "It's on its way to the couple.")) }),
-    ]));
+    var siguiente = el("button", { type: "button", class: "rk-btn", text: quedan ? t("Siguiente reto", "Next challenge") : t("Volver a mis retos", "Back to my challenges") });
+    var p = pantallaEncima("rk-hecho-p", [
+      el("img", { class: "rk-flor rk-flor-1", src: "img/floral-corner.webp", alt: "", "aria-hidden": "true" }),
+      el("img", { class: "rk-flor rk-flor-2", src: "img/floral-corner.webp", alt: "", "aria-hidden": "true" }),
+      el("div", { class: "rk-polaroid pop" }, [
+        vistaDe(item, "rk-polaroid-img", t("Lo que compartiste", "What you shared")),
+        el("p", { class: "rk-polaroid-pie", text: t("Subida por ", "Shared by ") + (nombre || t("ti", "you")) }),
+        el("span", { class: "rk-sello sello", text: t("¡Hecho!", "Done!") }),
+      ]),
+      el("h2", { class: "rk-h2 entra", text: libre ? t("¡Gracias por compartir!", "Thanks for sharing!") : t("¡Reto cumplido!", "Challenge done!") }),
+      el("p", { class: "rk-hecho-sub entra", text: (n > 1 ? t("Compartiste " + n + " archivos. ", "You shared " + n + " files. ") : "") +
+        (quedan === 1 ? t("Te queda 1 reto para esta noche.", "You have 1 challenge left tonight.")
+          : quedan ? t("Te quedan " + quedan + " retos para esta noche.", "You have " + quedan + " challenges left tonight.")
+          : t("¡Cumpliste todos tus retos! Igual puedes subir más.", "You've done all your challenges! You can still share more.")) }),
+      estado,
+      el("span", { class: "rk-espacio" }),
+      siguiente,
+      el("a", { class: "rk-link", href: FOTOS_URL, text: t("Ver la galería", "See the gallery") }),
+    ]);
+    hechoVivo = pintarEstado;
     vibrar([40, 60, 40]);
-    document.body.appendChild(capa);
-    var listo = false;
-    function seguir() {
-      if (listo) return; listo = true;
-      capa.remove();
-      pintar();
+    siguiente.addEventListener("click", function () {
+      hechoVivo = null; p.cerrar(); pintar();
       // A la siguiente tarjeta que falta.
-      var carril = raiz.querySelector(".rk-carril");
-      if (carril) {
-        var cards = carril.children, k = 0;
-        for (; k < cards.length; k++) if (!cards[k].classList.contains("is-hecho")) break;
-        if (k < cards.length && cards[k]) carril.scrollTo({ left: cards[k].offsetLeft - carril.offsetLeft - 40, behavior: sinMovimiento() ? "auto" : "smooth" });
-      }
+      var pend = raiz.querySelector(".rk-card:not(.is-hecho)");
+      if (pend) pend.scrollIntoView({ block: "center", behavior: sinMovimiento() ? "auto" : "smooth" });
       if (cupoDe("foto") <= 0 && !limiteVisto.foto) { limiteVisto.foto = true; hojaLimite("foto"); }
-    }
-    capa.addEventListener("click", seguir);
-    setTimeout(seguir, 1850);
+    });
   }
 
+  // ——— tope de fotos o videos ———
   function hojaLimite(tipo) {
     var v = tipo === "video", n = v ? est.maxVideos : est.maxFotos;
-    var hijos = [
-      el("div", { class: "rk-lim-ico", "aria-hidden": "true" }, [el("span", { class: "rk-lim-sello sello" }, [ico(IC.check, 18, 2.6)])]),
-      el("p", { class: "rk-lim-tit", id: "rk-lim-t", text: v ? t("Ya usaste tus " + n + " videos", "You've used your " + n + " videos")
-        : t("Llegaste al máximo de fotos que se pueden subir aquí", "You've reached the photo limit here") }),
-      el("p", { class: "rk-lim-sub", text: v
-        ? t("Tus fotos siguen sumando aquí." + (DRIVE ? " Los videos que te falten, súbelos al Drive." : " Para cambiar un video, quítalo tocándolo abajo."), "Your photos still count here." + (DRIVE ? " Upload any other videos to our Drive." : " To swap a video, tap it below to remove it."))
-        : t("Gracias por compartir tantos momentos con André y Krisli.", "Thanks for sharing so many moments with André and Krisli.") }),
-    ];
-    if (DRIVE) {
-      hijos.push(el("a", { class: "rk-btn", href: DRIVE, target: "_blank", rel: "noopener", text: v ? t("¿Tienes más? Súbelos a nuestro Drive", "Got more? Upload them to our Drive") : t("¿Tienes más? Súbelas a nuestro Drive", "Got more? Upload them to our Drive") }));
-      hijos.push(el("p", { class: "rk-nota", text: t("Te pedirá entrar con tu cuenta de Google", "It will ask you to sign in with Google") }));
-    }
-    var h = hoja(hijos);
-    h.caja.setAttribute("aria-labelledby", "rk-lim-t");
-    h.caja.appendChild(el("button", { type: "button", class: "rk-volver", text: t("Volver a mis retos", "Back to my challenges"), onclick: function () { h.cerrar(); } }));
+    var ilus = '<svg width="150" height="150" viewBox="0 0 150 150" aria-hidden="true"><rect x="30" y="34" width="78" height="92" rx="6" fill="#ffffff" stroke="#c9b894" stroke-width="1.5" transform="rotate(-10 69 80)"/><rect x="44" y="28" width="78" height="92" rx="6" fill="#f0fae1" stroke="#e1eecc" transform="rotate(8 83 74)"/><circle cx="112" cy="30" r="20" fill="#56633f"/><path d="M104 30l6 6 10-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var dibujo = el("div", { class: "rk-lim-ilus" }); dibujo.innerHTML = ilus;
+    var volver = el("button", { type: "button", class: DRIVE ? "rk-link" : "rk-btn", text: t("Volver a mis retos", "Back to my challenges") });
+    var p = pantallaEncima("rk-lim-p", [
+      el("img", { class: "rk-flor rk-flor-1", src: "img/floral-corner.webp", alt: "", "aria-hidden": "true" }),
+      dibujo,
+      el("h2", { class: "rk-h2", id: "rk-lim-t" }, v ? [t("Ya usaste tus ", "You've used your "), el("em", { text: n + t(" videos", " videos") })] : [t("¡Qué fiesta ", "What a party "), el("em", { text: t("la tuya!", "you're having!") })]),
+      el("p", { class: "rk-hecho-sub", text: v
+        ? t("Es el máximo por celular. Tus fotos siguen sumando aquí." + (DRIVE ? " Los videos que te falten, déjalos en nuestro Drive." : " Para cambiar un video, quítalo tocándolo en \"Lo que compartiste\"."),
+            "That's the limit per phone. Your photos still count here." + (DRIVE ? " Leave any other videos in our Drive." : " To swap a video, tap it under \"What you've shared\" to remove it."))
+        : t("Ya subiste " + n + " fotos, el máximo por celular." + (DRIVE ? " Lo que te falte, déjalo en nuestro Drive: ahí también lo vemos todo." : " ¡Gracias por compartir tantos momentos!"),
+            "You've shared " + n + " photos, the limit per phone." + (DRIVE ? " Leave the rest in our Drive: we see everything there too." : " Thanks for sharing so many moments!")) }),
+      el("span", { class: "rk-espacio" }),
+      DRIVE ? el("a", { class: "rk-btn", href: DRIVE, target: "_blank", rel: "noopener", text: t("Abrir el Drive", "Open the Drive") }) : null,
+      DRIVE ? el("p", { class: "rk-nota", text: t("Te pedirá entrar con tu cuenta de Google", "It will ask you to sign in with Google") }) : null,
+      volver,
+    ]);
+    p.nodo.setAttribute("aria-labelledby", "rk-lim-t");
+    volver.addEventListener("click", p.cerrar);
   }
 
   // ——— elegir archivo (cámara nativa o galería) ———
@@ -787,7 +877,7 @@
       creado: Date.now(), url: URL.createObjectURL(blob), progreso: null };
     cola.push(c);
     guardarEnDB(c);
-    celebrar(reto.id);
+    celebrar(c);
     procesarCola();
   }
 
@@ -803,7 +893,7 @@
       if (c.mini && e.subido) subirMini(e.subido, c.mini);
       sacarDeCola(c.id);
       est = e;
-      if (!document.querySelector(".rk-celebra")) pintar();
+      pintar();
       procesarCola();
     }, function (err) {
       subiendo = false;
@@ -863,8 +953,9 @@
   // repinta mientras sube.
   var pintarTodo = pintar;
   pintar = function () {
+    if (hechoVivo) hechoVivo();
     var mios = raiz.querySelector(".mios");
-    if (subiendo && mios && est && est.retos.length) { mios.replaceWith(bandeja()); return; }
+    if (subiendo && mios && est && est.retos.length) { mios.replaceWith(compartido() || mios); return; }
     pintarTodo();
   };
 

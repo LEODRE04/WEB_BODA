@@ -7,39 +7,47 @@
 <title>Fotos de la fiesta — André &amp; Krisli</title>
 <meta name="description" content="Las fotos que comparten los invitados en la boda de André y Krisli.">
 <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#faf8f1">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Parisienne&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
-<link rel="stylesheet" href="css/tokens.css?v=202612242042">
-<link rel="stylesheet" href="css/site.css?v=202612242042">
-<link rel="stylesheet" href="css/theme-elegante.css?v=202612242042">
-<link rel="stylesheet" href="css/retos.css?v=202612242042">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Parisienne&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Manrope:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="css/tokens.css?v=202612242056">
+<link rel="stylesheet" href="css/site.css?v=202612242056">
+<link rel="stylesheet" href="css/theme-elegante.css?v=202612242056">
+<link rel="stylesheet" href="css/retos.css?v=202612242056">
 <!-- Galería de todos los invitados: solo fotos (los videos pesan mucho
      para la señal del local; esos los ven los novios en galeria.html).
      Carga las miniaturas (~40 KB) y la foto completa solo al tocarla.
      Se actualiza sola cada 30 s mientras la página está a la vista.
      Los novios pueden ocultar una foto desde galeria.html. -->
-<script src="js/i18n.js?v=202612242042"></script>
+<script src="js/i18n.js?v=202612242056"></script>
 <style>
-  .fotos { max-width: 900px; margin: 0 auto; padding: 8px 12px calc(40px + env(safe-area-inset-bottom)); }
-  .fotos-head { text-align: center; padding: 6px 8px 14px; }
-  .fotos-head .section-title { margin: 6px 0 6px; }
-  .fotos-head p { margin: 0; font-size: 16px; color: var(--color-text-muted); }
-  .fotos-grilla { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  @media (min-width: 640px) { .fotos-grilla { grid-template-columns: repeat(3, 1fr); } }
-  .foto { margin: 0; position: relative; border-radius: 16px; overflow: hidden; background: var(--color-neutral-400, #f2ede0);
-    aspect-ratio: 1; cursor: zoom-in; border: 0; padding: 0; display: block; width: 100%; font: inherit; color: inherit; text-align: left; }
+  .fotos { max-width: 900px; margin: 0 auto; padding: 22px 20px calc(110px + env(safe-area-inset-bottom)); color: #364c2f; font-family: Manrope, system-ui, sans-serif; }
+  .fotos-volver { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(54,76,47,.18); background: #fff; color: #364c2f; display: grid; place-items: center; text-decoration: none; }
+  .fotos-head h1 { margin: 16px 0 4px; font: 600 40px/1 "Cormorant Garamond", Georgia, serif; }
+  .fotos-head h1 em { font-style: italic; }
+  .fotos-head p { margin: 0 0 20px; font-size: 14px; color: #6f7a66; }
+  .fotos-grilla { columns: 2; column-gap: 12px; }
+  @media (min-width: 640px) { .fotos-grilla { columns: 3; } }
+  .foto { margin: 0 0 14px; position: relative; border-radius: 18px; overflow: hidden; background: #efeadc; break-inside: avoid;
+    aspect-ratio: 4 / 5; cursor: zoom-in; border: 0; padding: 0; display: block; width: 100%; font: inherit; color: inherit; text-align: left; }
+  .foto:nth-child(4n+2) { aspect-ratio: 1 / 1.25; }
+  .foto:nth-child(4n+3) { aspect-ratio: 1 / 1; }
+  .foto:nth-child(4n) { aspect-ratio: 3 / 4.4; }
   .foto img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .4s; }
   .foto img.is-lista { opacity: 1; }
-  .foto-pie { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 10px 8px; color: #fff; font-size: 14px; line-height: 1.2;
-    background: linear-gradient(transparent, rgb(0 0 0 / .55)); }
+  .foto-pie { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 12px 10px; color: #fff; font-size: 13px; font-weight: 600; line-height: 1.2;
+    background: linear-gradient(180deg, rgba(54,76,47,0), rgba(54,76,47,.78)); }
   .foto.is-nueva { animation: foto-entra .6s cubic-bezier(.2, 1.2, .4, 1); }
   @keyframes foto-entra { from { transform: scale(.85); opacity: 0; } }
-  .fotos-mas { display: flex; justify-content: center; margin-top: 16px; }
-  .fotos-vacio { text-align: center; padding: 40px 16px; font-size: 18px; color: var(--color-text-soft); }
-  .fotos-cta { display: flex; justify-content: center; margin: 0 0 14px; }
+  .fotos-mas { display: flex; justify-content: center; margin-top: 8px; }
+  .fotos-mas button { min-height: 48px; padding: 0 22px; border-radius: 99px; border: 1.5px solid rgba(54,76,47,.25); background: #fff; color: #364c2f; font: 700 15px Manrope, system-ui, sans-serif; cursor: pointer; }
+  .fotos-vacio { text-align: center; padding: 40px 16px; font: 20px/1.4 "Cormorant Garamond", Georgia, serif; color: #5e6b55; }
+  .fotos-vacio button { margin-top: 14px; }
+  .fotos-cta { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 20; width: min(420px, calc(100% - 48px));
+    min-height: 60px; border-radius: 999px; background: #56633f; color: #fff; font: 800 17px/1 Manrope, system-ui, sans-serif; display: flex; align-items: center; justify-content: center;
+    text-decoration: none; box-shadow: 0 12px 30px rgba(46,43,37,.3); }
   /* visor */
   .visor { position: fixed; inset: 0; z-index: 70; background: #0c0e0a; display: flex; flex-direction: column; }
   .visor[hidden] { display: none; }
@@ -67,7 +75,7 @@
   <div class="visor-img"><img id="visor-img" alt=""></div>
   <div class="visor-pie" id="visor-pie"></div>
 </div>
-<script src="js/config.js?v=202612242042"></script>
+<script src="js/config.js?v=202612242056"></script>
 <script>
 (function () {
   "use strict";
@@ -80,6 +88,7 @@
   var API = PRUEBA ? "prueba" : (new URLSearchParams(location.search).get("api") || (LOCAL ? "http://localhost:8787" : ((window.WEDDING || {}).fiesta || {}).apiUrl) || "").replace(/\/+$/, "");
   function srcVer(f, full) { return f.url || (API + "/api/ver/" + f.id + (full ? "?full=1" : "")); }
   var raiz = document.getElementById("fotos");
+  var RETOS_URL = PRUEBA ? "retos.html?prueba=1" : "retos.html";
   var fotos = [], hayMas = false, total = 0, cargando = false, timer = null;
   document.title = t("Fotos de la fiesta — André & Krisli", "Party photos — André & Krisli");
 
@@ -116,10 +125,12 @@
   }
 
   function cabecera() {
+    var volver = el("a", { class: "fotos-volver", href: RETOS_URL, "aria-label": t("Volver a mis retos", "Back to my challenges") });
+    volver.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+    var h1 = el("h1", {}, [t("La fiesta ", "The party "), el("em", { text: t("en fotos", "in photos") })]);
     return el("div", { class: "fotos-head" }, [
-      el("div", { class: "section-kicker sage", text: t("Fotos de la fiesta", "Party photos") }),
-      el("h1", { class: "section-title", text: "André & Krisli" }),
-      el("p", { id: "fotos-total", text: total ? t(total + (total === 1 ? " foto compartida" : " fotos compartidas"), total + (total === 1 ? " photo shared" : " photos shared")) : "" }),
+      volver, h1,
+      el("p", { id: "fotos-total", text: t("Lo que van subiendo todos los invitados", "What all the guests are sharing") + (total ? " · " + t(total + (total === 1 ? " foto" : " fotos"), total + (total === 1 ? " photo" : " photos")) : "") }),
     ]);
   }
 
@@ -134,9 +145,7 @@
   function pintar() {
     raiz.innerHTML = "";
     raiz.appendChild(cabecera());
-    raiz.appendChild(el("div", { class: "fotos-cta" }, [
-      el("a", { class: "btn btn-primary", href: PRUEBA ? "retos.html?prueba=1" : "retos.html", text: t("📷 Comparte las tuyas", "📷 Share yours") }),
-    ]));
+    raiz.appendChild(el("a", { class: "fotos-cta", href: RETOS_URL, text: t("Volver a mis retos", "Back to my challenges") }));
     if (!fotos.length) {
       raiz.appendChild(el("p", { class: "fotos-vacio", text: t("Todavía no hay fotos. ¡Sé el primero en compartir una!", "No photos yet. Be the first to share one!") }));
       return;
@@ -145,7 +154,7 @@
     fotos.forEach(function (f) { g.appendChild(tarjeta(f)); });
     raiz.appendChild(g);
     if (hayMas) raiz.appendChild(el("div", { class: "fotos-mas" }, [
-      el("button", { type: "button", class: "btn btn-secondary", text: t("Ver más fotos", "See more photos"), onclick: masAntiguas }),
+      el("button", { type: "button", text: t("Ver más fotos", "See more photos"), onclick: masAntiguas }),
     ]));
   }
 
@@ -178,7 +187,7 @@
     pedir("?desde=" + encodeURIComponent(fotos[0].creado)).then(function (d) {
       total = d.total;
       var tot = document.getElementById("fotos-total");
-      if (tot) tot.textContent = t(total + " fotos compartidas", total + " photos shared");
+      if (tot) tot.textContent = t("Lo que van subiendo todos los invitados · " + total + " fotos", "What all the guests are sharing · " + total + " photos");
       var g = document.getElementById("fotos-grilla");
       if (d.fotos.length && g) {
         fotos = d.fotos.concat(fotos);
