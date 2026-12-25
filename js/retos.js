@@ -32,6 +32,11 @@
   // celular antes de activar R2). Nada sale del teléfono; se guarda en
   // localStorage "fiesta_prueba" y fotos.html?prueba=1 lo muestra.
   var PRUEBA = new URLSearchParams(location.search).get("prueba") === "1";
+  // ?prueba=1&reiniciar=1: borra la partida de prueba y vuelve a la ruleta.
+  if (PRUEBA && new URLSearchParams(location.search).get("reiniciar") === "1") {
+    try { localStorage.removeItem("fiesta_prueba"); } catch (e) {}
+    history.replaceState(null, "", location.pathname + "?prueba=1");
+  }
   var API = PRUEBA ? "prueba" : (new URLSearchParams(location.search).get("api") || (LOCAL ? "http://localhost:8787" : CONF.apiUrl) || "").replace(/\/+$/, "");
 
   var raiz = document.getElementById("retos");
@@ -488,6 +493,7 @@
       el("p", { class: "rk-cupo", text: quedanV
         ? t("Te quedan " + quedanV + (quedanV === 1 ? " video" : " videos") + " · hasta " + cfg.maxVideoSeg + " s cada uno", quedanV + (quedanV === 1 ? " video" : " videos") + " left · up to " + cfg.maxVideoSeg + " s each")
         : t("Ya usaste tus " + est.maxVideos + " videos · las fotos siguen sumando", "You've used your " + est.maxVideos + " videos · photos still count") }),
+      PRUEBA ? el("p", { class: "retos-pie" }, [el("a", { class: "retos-link", href: "retos.html?prueba=1&reiniciar=1", text: t("Modo prueba: volver a girar la ruleta", "Test mode: spin the wheel again") })]) : null,
       el("p", { class: "retos-pie" }, [
         el("button", { type: "button", class: "retos-link", text: t("Ver el video otra vez", "Watch the video again"), onclick: function () { mostrarIntro(true); } }),
         nombre ? " · " : null,
