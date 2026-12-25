@@ -62,11 +62,13 @@ body.intro-abierta { overflow: hidden; }
 /* — ruleta (rueda de feria: focos, guirnalda, dos flechas) — */
 .retos.rk-inicio { min-height: calc(100svh - 64px); overflow: hidden; }
 .rk-inicio-p { min-height: calc(100svh - 64px); padding: 0 24px calc(10px + env(safe-area-inset-bottom)); box-sizing: border-box; overflow: hidden; }
-.rk-ruleta { position: relative; z-index: 1; width: min(380px, 96vw); margin-top: 28px; flex: none; }
+.rk-ruleta { position: relative; z-index: 1; width: min(440px, 100vw); margin-top: 44px; flex: none; }
 .rk-svg { display: block; width: 100%; height: auto; overflow: visible; }
-.rk-seg text { font: 800 16px Manrope, system-ui, sans-serif; }
+.rk-seg text { font: 700 16px Manrope, system-ui, sans-serif; letter-spacing: .02em; }
 .rk-seg { transition: opacity .25s; }
-.rk-svg.gano .rk-seg { opacity: .3; }
+.rk-svg.gano .rk-seg { opacity: .35; }
+.rk-svg .rk-seg.gana path { fill: #56633f; }
+.rk-svg .rk-seg.gana text { fill: #fff; }
 .rk-svg.gano .rk-seg.gana { opacity: 1; animation: rk-parpadeo .22s 5 alternate; }
 @keyframes rk-parpadeo { to { opacity: .55; } }
 .rk-svg .rk-seg.gana { opacity: 1; }
@@ -74,7 +76,7 @@ body.intro-abierta { overflow: hidden; }
 .rk-foco:nth-child(even) { animation-delay: -.6s; }
 .rk-svg.rapido .rk-foco { animation-duration: .3s; }
 .rk-svg.rapido .rk-foco:nth-child(even) { animation-delay: -.15s; }
-@keyframes rk-foco { from { fill: #fff; } to { fill: #f3d4da; } }
+@keyframes rk-foco { from { fill: #fff; } to { fill: #c9b894; } }
 .rk-hub { cursor: pointer; }
 .rk-hub text { font: 400 30px Parisienne, cursive; }
 .rk-petalos { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }

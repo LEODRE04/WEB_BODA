@@ -270,7 +270,7 @@
   // revés y para un poco después, el reto 2. Al terminar, un sobre se abre
   // y saca las dos tarjetas con lluvia de pétalos.
   var flecha2 = 215;   // ángulo de la segunda flecha (grados)
-  var COLORES = [["#f0fae1", "#364c2f"], ["#56633f", "#ffffff"], ["#ffffff", "#364c2f"], ["#b5838d", "#ffffff"]];
+  var COLORES = [["#ffffff", "#364c2f"], ["#f0fae1", "#364c2f"]];
   function esc(x) { return String(x).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   function pol(r, d) { var a = (d - 90) * Math.PI / 180; return (r * Math.cos(a)).toFixed(2) + " " + (r * Math.sin(a)).toFixed(2); }
   var sonar = (function () {
@@ -290,36 +290,36 @@
     var n = cats.length, a = 360 / n;
     var segs = cats.map(function (c, j) {
       var k = COLORES[j % COLORES.length], m = j * a + a / 2;
-      return '<g class="rk-seg"><path d="M0 0L' + pol(200, j * a) + "A200 200 0 0 1 " + pol(200, j * a + a) + 'Z" fill="' + k[0] + '" stroke="#c9b894" stroke-width="2.5"/>' +
+      return '<g class="rk-seg"><path d="M0 0L' + pol(200, j * a) + "A200 200 0 0 1 " + pol(200, j * a + a) + 'Z" fill="' + k[0] + '" stroke="#e3d6b4" stroke-width="1.5"/>' +
         '<text transform="rotate(' + (m - 90) + ')" x="186" text-anchor="end" dominant-baseline="central" fill="' + k[1] + '">' + esc(t(c.es, c.en)) + "</text></g>";
     }).join("");
     var focos = ""; for (var b = 0; b < 24; b++) focos += '<circle class="rk-foco" r="6" transform="translate(' + pol(216, b * 15 + 7.5) + ')"/>';
     // Guirnalda: hojas en dos arcos del borde y cinco flores en cada uno.
-    var gar = "", H = ["#8fa073", "#aebf92", "#56633f"], F = ["#ffffff", "#f3d4da", "#b5838d", "#fff2eb"];
+    var gar = "", H = ["#aebf92", "#c5d3ad", "#8fa073"], F = ["#ffffff", "#f6e3e6", "#ffffff", "#f6e3e6"];
     function pon(d, ro, z, id, col, w, h) {
       return '<g transform="translate(' + pol(ro, d) + ") rotate(" + z + ')"><use href="#rk-' + id + '" x="' + (-w / 2) + '" y="' + (id === "hj" ? -h : -h / 2) + '" width="' + w + '" height="' + h + '" color="' + col + '"/></g>';
     }
     [[272, 342], [98, 168]].forEach(function (ab) {
-      for (var d = ab[0], q = 0; d <= ab[1]; d += 5, q++) gar += pon(d, 216, d + (q % 2 ? 62 : -50) + (q % 3) * 14, "hj", H[q % 3], 19, 34);
-      [.08, .27, .47, .68, .87].forEach(function (pp, q) {
-        var z = [36, 50, 62, 48, 34][q];
+      for (var d = ab[0] + 8, q = 0; d <= ab[1] - 8; d += 11, q++) gar += pon(d, 218, d + (q % 2 ? 62 : -50), "hj", H[q % 3], 14, 26);
+      [.3, .7].forEach(function (pp, q) {
+        var z = [30, 38][q];
         gar += pon(ab[0] + (ab[1] - ab[0]) * pp, 222, q * 23, "fl", F[(q + (ab[0] > 200 ? 0 : 2)) % 4], z, z);
       });
     });
     var flecha = '<path d="M-22-250a22 22 0 0 1 44 0c0 16-14 34-22 62-8-28-22-46-22-62Z" stroke-width="4"/><path transform="translate(0 -250) scale(.9)" d="M0 10C-18-2-9-14 0-6 9-14 18-2 0 10Z"/>';
-    return '<svg class="rk-svg" viewBox="-280 -280 560 590" role="img" aria-label="' + esc(t("Ruleta con las categorías de retos", "Wheel with the challenge categories")) + '">' +
+    return '<svg class="rk-svg" viewBox="-238 -276 476 510" role="img" aria-label="' + esc(t("Ruleta con las categorías de retos", "Wheel with the challenge categories")) + '">' +
       '<defs><g id="rk-petalo"><path d="M0 0C-17-8-17-30 0-31 17-30 17-8 0 0Z"/></g>' +
       '<symbol id="rk-fl" viewBox="-34 -34 68 68"><g fill="currentColor"><use href="#rk-petalo"/><use href="#rk-petalo" transform="rotate(60)"/><use href="#rk-petalo" transform="rotate(120)"/><use href="#rk-petalo" transform="rotate(180)"/><use href="#rk-petalo" transform="rotate(240)"/><use href="#rk-petalo" transform="rotate(300)"/></g>' +
       '<circle r="9" fill="#364c2f" fill-opacity=".14"/><circle r="6.5" fill="#c9b894"/><circle r="2.5" cx="-1.5" cy="-1.5" fill="#fff8e6"/></symbol>' +
       '<symbol id="rk-hj" viewBox="-14 -46 28 48"><path d="M0 0C-16-14-14-34 0-46 14-34 16-14 0 0Z" fill="currentColor"/><path d="M0 0V-46C14-34 16-14 0 0Z" fill="#0002"/><path d="M0 2V-38" stroke="#fff6" fill="none"/></symbol></defs>' +
-      '<path d="M-34 20-122 300h20L-6 40 102 300h20L34 20Z" fill="#c9b894"/><path d="M-6 40 102 300h8L14 20Z" fill="#a99868"/>' +
-      '<ellipse cx="6" cy="12" rx="229" ry="229" fill="#364c2f1c"/>' +
-      '<circle r="228" fill="#c9b894"/><circle r="228" fill="none" stroke="#efe3c4" stroke-width="4"/><circle r="204" fill="#fffdf6"/>' +
+      '<circle r="230" cy="10" fill="#364c2f12"/>' +
+      '<circle r="228" fill="#e9dfc4"/><circle r="227" fill="none" stroke="#fff" stroke-width="2"/><circle r="204" fill="#fffdf6"/>' +
       '<g class="rk-focos">' + focos + '</g><g class="rk-rot" transform="rotate(' + giro + ')">' + segs + '</g><g>' + gar + '</g>' +
       '<g class="rk-hub"><circle r="52" cy="4" fill="#0002"/><circle r="50" fill="#fff"/><circle r="45" fill="none" stroke="#c9b894" stroke-width="2"/><circle r="41" fill="#56633f"/>' +
       '<text text-anchor="middle" y="9" fill="#fff">' + esc(t("Girar", "Spin")) + '</text></g>' +
-      '<g class="rk-flecha2" transform="rotate(' + flecha2 + ')" fill="#56633f" stroke="#fff">' + flecha.replace('<path transform', '<path fill="#fff" stroke="none" transform') + '</g>' +
-      '<g class="rk-flecha1" fill="#fff" stroke="#b5838d">' + flecha.replace('<path transform', '<path fill="#b5838d" stroke="none" transform') + '</g>' +
+      // La segunda flecha va sobre el borde (no sale de la pantalla a los lados).
+      '<g class="rk-flecha2" transform="rotate(' + flecha2 + ')" fill="#aebf92" stroke="#fff"><g transform="translate(0 42) scale(.86)">' + flecha.replace('<path transform', '<path fill="#fff" stroke="none" transform') + '</g></g>' +
+      '<g class="rk-flecha1" fill="#56633f" stroke="#fff">' + flecha.replace('<path transform', '<path fill="#fff" stroke="none" transform') + '</g>' +
       '</svg>';
   }
 
@@ -379,7 +379,7 @@
           giro = desde + (hasta - desde) * suave(p);
           flecha2 = d2 + (h2 - d2) * suave(u);
           tic(); poner();
-          if (p === 1 && !marcado) { marcado = true; ganar(j1); titulo.textContent = t("¡Uno!", "One!"); texto.textContent = t(t(cats[j1].es, cats[j1].en) + "… y falta la flecha verde", t(cats[j1].es, cats[j1].en) + "… now the green pointer"); }
+          if (p === 1 && !marcado) { marcado = true; ganar(j1); titulo.textContent = t("¡Uno!", "One!"); texto.textContent = t(t(cats[j1].es, cats[j1].en) + "… y falta la otra flecha", t(cats[j1].es, cats[j1].en) + "… now the other pointer"); }
           if (u < 1) return requestAnimationFrame(paso);
           f1.removeAttribute("transform");
           flecha2 = ((flecha2 % 360) + 360) % 360; poner();
