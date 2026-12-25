@@ -129,7 +129,7 @@
     // no saldría para quien abrió el link antes.
     if (!API || (!forzar && leer("fiesta_intro"))) return;
     guardar("fiesta_intro", "1");
-    var v = el("video", { class: "iv-video", src: "video/intro-retos.mp4", poster: "video/intro-retos.jpg", playsinline: true, preload: "auto" });
+    var v = el("video", { class: "iv-video", src: "video/intro-retos.mp4", poster: "video/intro-retos.jpg", playsinline: true, preload: "none" });
     var barra = el("span", { class: "iv-barra-llena" });
     var tiempo = el("span", { class: "iv-tiempo", text: "0:00 / 0:20" });
     var pausa = el("button", { type: "button", class: "iv-pausa", "aria-label": t("Pausar", "Pause") });
@@ -239,7 +239,11 @@
       return api("/api/estado?id=" + encodeURIComponent(miId)).then(function (e) { est = e; }, function (e) {
         if (e.status !== 404) throw e;
       });
-    }).then(pintar, function () {
+    }).then(function () {
+      pintar();
+      // Lo que quedó pendiente de la última vez se sube apenas carga.
+      procesarCola();
+    }, function () {
       raiz.innerHTML = "";
       raiz.appendChild(el("div", { class: "retos-card retos-centro" }, [
         el("p", { text: t("No pudimos conectarnos. Revisa tu señal o el wifi y vuelve a intentar.", "We couldn't connect. Check your signal or wifi and try again.") }),
@@ -1038,7 +1042,7 @@
     if (PRUEBA) return prueba.subir(c);
     return new Promise(function (ok, mal) {
       var x = new XMLHttpRequest();
-      x.open("PUT", API + "/api/subir?id=" + encodeURIComponent(miId) + "&reto=" + encodeURIComponent(c.reto));
+      x.open("PUT", API + "/api/subir?id=" + encodeURIComponent(miId) + "&reto=" + encodeURIComponent(c.reto) + "&cid=" + encodeURIComponent(c.id));
       x.setRequestHeader("Content-Type", (c.blob.type || (c.tipo === "video" ? "video/mp4" : "image/jpeg")).split(";")[0]);
       var ultimo = 0;
       x.upload.onprogress = function (ev) {

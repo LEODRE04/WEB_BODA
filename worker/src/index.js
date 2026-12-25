@@ -210,8 +210,10 @@ async function girar(env, id) {
     let candidatos = RETOS.filter((r) => !tiene.includes(r.id));
     const otraCat = candidatos.filter((r) => !catsQueTiene.includes(r.cat));
     if (otraCat.length) candidatos = otraCat;
+    // Entre los menos repartidos (con un margen de 2): si muchos giran en el
+    // mismo segundo, no caen todos en el mismo par de retos.
     const min = Math.min(...candidatos.map((r) => veces[r.id] || 0));
-    candidatos = candidatos.filter((r) => (veces[r.id] || 0) === min);
+    candidatos = candidatos.filter((r) => (veces[r.id] || 0) <= min + 2);
     const elegido = candidatos[Math.floor(Math.random() * candidatos.length)];
     tiene.push(elegido.id);
     veces[elegido.id] = (veces[elegido.id] || 0) + 1;
@@ -253,7 +255,17 @@ async function subir(req, env, url) {
   // subidas a la vez desde el mismo celular no pasan juntas del límite.
   const ahora = new Date();
   const vence = new Date(ahora.getTime() - SUBIDA_VENCE_MIN * 60000).toISOString();
-  const archivoId = crypto.randomUUID();
+  // cid = id que el celular le pone a cada archivo de su cola. Si se cortó
+  // la señal justo después de que el archivo llegó, el celular lo vuelve a
+  // mandar: con el mismo cid se reconoce y no se guarda dos veces.
+  const cid = url.searchParams.get("cid") || "";
+  const archivoId = /^[A-Za-z0-9]{6,20}$/.test(cid) ? `${cid}-${id}`.slice(0, 90) : crypto.randomUUID();
+  const previo = await env.DB.prepare("SELECT estado, clave FROM archivos WHERE id = ?1").bind(archivoId).first();
+  if (previo && previo.estado === "listo") return { ...(await estado(env, id)), subido: archivoId, repetido: true };
+  if (previo) {
+    await env.BUCKET.delete(previo.clave).catch(() => {});
+    await env.DB.prepare("DELETE FROM archivos WHERE id = ?1").bind(archivoId).run();
+  }
   const sello = ahora.toISOString().replace(/[-:]/g, "").replace("T", "-").slice(0, 15);
   const clave = `fiesta/${sello}_${slug(inv.nombre)}_${reto.id}_${archivoId.slice(0, 6)}.${EXT[mime] || (tipo === "video" ? "mp4" : "jpg")}`;
   const vigente = "(estado = 'listo' OR creado > ?9)";
