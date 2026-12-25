@@ -260,90 +260,194 @@
   }
 
   // ——— 1 · ruleta: un toque, salen los dos retos ———
-  function pantallaRuleta() {
-    var cats = cfg.categorias, n = cats.length, paso = 360 / n;
-    var fondos = ["#ffffff", "#f0fae1"];
-    var stops = cats.map(function (c, i) { return fondos[i % 2] + " " + (i * paso) + "deg " + ((i + 1) * paso) + "deg"; }).join(",");
-    var gajos = cats.map(function (c, i) {
-      return el("div", { class: "rk-gajo", style: "transform: rotate(" + (i * paso + paso / 2) + "deg)" }, [
-        el("span", { class: "rk-punto" }, [ico(IC[c.id] || IC.detalle, 26, 1.5)]),
-        el("span", { class: "rk-etq", text: t(c.es, c.en) }),
-      ]);
+  // Rueda de feria con focos que parpadean, guirnalda de hojas y flores y
+  // dos flechas: la de arriba marca el reto 1 y la verde, que gira al
+  // revés y para un poco después, el reto 2. Al terminar, un sobre se abre
+  // y saca las dos tarjetas con lluvia de pétalos.
+  var flecha2 = 215;   // ángulo de la segunda flecha (grados)
+  var COLORES = [["#f0fae1", "#364c2f"], ["#56633f", "#ffffff"], ["#ffffff", "#364c2f"], ["#b5838d", "#ffffff"]];
+  function esc(x) { return String(x).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+  function pol(r, d) { var a = (d - 90) * Math.PI / 180; return (r * Math.cos(a)).toFixed(2) + " " + (r * Math.sin(a)).toFixed(2); }
+  var sonar = (function () {
+    var ac = null;
+    return function (f, d, v, tipo, en) {
+      try {
+        ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+        var o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + (en || 0);
+        o.type = tipo || "triangle"; o.frequency.value = f;
+        g.gain.setValueAtTime(v, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + d);
+        o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + d);
+      } catch (e) {}
+    };
+  })();
+
+  function svgRuleta(cats) {
+    var n = cats.length, a = 360 / n;
+    var segs = cats.map(function (c, j) {
+      var k = COLORES[j % COLORES.length], m = j * a + a / 2;
+      return '<g class="rk-seg"><path d="M0 0L' + pol(200, j * a) + "A200 200 0 0 1 " + pol(200, j * a + a) + 'Z" fill="' + k[0] + '" stroke="#c9b894" stroke-width="2.5"/>' +
+        '<text transform="rotate(' + (m - 90) + ')" x="186" text-anchor="end" dominant-baseline="central" fill="' + k[1] + '">' + esc(t(c.es, c.en)) + "</text></g>";
+    }).join("");
+    var focos = ""; for (var b = 0; b < 24; b++) focos += '<circle class="rk-foco" r="6" transform="translate(' + pol(216, b * 15 + 7.5) + ')"/>';
+    // Guirnalda: hojas en dos arcos del borde y cinco flores en cada uno.
+    var gar = "", H = ["#8fa073", "#aebf92", "#56633f"], F = ["#ffffff", "#f3d4da", "#b5838d", "#fff2eb"];
+    function pon(d, ro, z, id, col, w, h) {
+      return '<g transform="translate(' + pol(ro, d) + ") rotate(" + z + ')"><use href="#rk-' + id + '" x="' + (-w / 2) + '" y="' + (id === "hj" ? -h : -h / 2) + '" width="' + w + '" height="' + h + '" color="' + col + '"/></g>';
+    }
+    [[272, 342], [98, 168]].forEach(function (ab) {
+      for (var d = ab[0], q = 0; d <= ab[1]; d += 5, q++) gar += pon(d, 216, d + (q % 2 ? 62 : -50) + (q % 3) * 14, "hj", H[q % 3], 19, 34);
+      [.08, .27, .47, .68, .87].forEach(function (pp, q) {
+        var z = [36, 50, 62, 48, 34][q];
+        gar += pon(ab[0] + (ab[1] - ab[0]) * pp, 222, q * 23, "fl", F[(q + (ab[0] > 200 ? 0 : 2)) % 4], z, z);
+      });
     });
-    var rueda = el("div", { class: "rk-rueda", style: "background: conic-gradient(" + stops + "); transform: rotate(" + giro + "deg)" },
-      [el("div", { class: "rk-rayos", "aria-hidden": "true" })].concat(gajos));
-    var vaiven = el("div", { class: "rk-vaiven" + (giro ? "" : " vaiven") });
-    var tocar = el("button", { type: "button", class: "rk-tocar", "aria-label": t("Girar la ruleta", "Spin the wheel") }, [rueda]);
-    vaiven.appendChild(tocar);
-    var pin = document.createElementNS(SVGNS, "svg");
-    pin.setAttribute("class", "rk-pin"); pin.setAttribute("viewBox", "0 0 30 40"); pin.setAttribute("aria-hidden", "true");
-    pin.innerHTML = '<path d="M15 39 3 14a12 12 0 1 1 24 0z" fill="#56633f"></path><circle cx="15" cy="12" r="4.5" fill="#faf8f1"></circle>';
-    var chips = el("div", { class: "rk-chips", "aria-live": "polite" });
+    var flecha = '<path d="M-22-250a22 22 0 0 1 44 0c0 16-14 34-22 62-8-28-22-46-22-62Z" stroke-width="4"/><path transform="translate(0 -250) scale(.9)" d="M0 10C-18-2-9-14 0-6 9-14 18-2 0 10Z"/>';
+    return '<svg class="rk-svg" viewBox="-280 -280 560 590" role="img" aria-label="' + esc(t("Ruleta con las categorías de retos", "Wheel with the challenge categories")) + '">' +
+      '<defs><g id="rk-petalo"><path d="M0 0C-17-8-17-30 0-31 17-30 17-8 0 0Z"/></g>' +
+      '<symbol id="rk-fl" viewBox="-34 -34 68 68"><g fill="currentColor"><use href="#rk-petalo"/><use href="#rk-petalo" transform="rotate(60)"/><use href="#rk-petalo" transform="rotate(120)"/><use href="#rk-petalo" transform="rotate(180)"/><use href="#rk-petalo" transform="rotate(240)"/><use href="#rk-petalo" transform="rotate(300)"/></g>' +
+      '<circle r="9" fill="#364c2f" fill-opacity=".14"/><circle r="6.5" fill="#c9b894"/><circle r="2.5" cx="-1.5" cy="-1.5" fill="#fff8e6"/></symbol>' +
+      '<symbol id="rk-hj" viewBox="-14 -46 28 48"><path d="M0 0C-16-14-14-34 0-46 14-34 16-14 0 0Z" fill="currentColor"/><path d="M0 0V-46C14-34 16-14 0 0Z" fill="#0002"/><path d="M0 2V-38" stroke="#fff6" fill="none"/></symbol></defs>' +
+      '<path d="M-34 20-122 300h20L-6 40 102 300h20L34 20Z" fill="#c9b894"/><path d="M-6 40 102 300h8L14 20Z" fill="#a99868"/>' +
+      '<ellipse cx="6" cy="12" rx="229" ry="229" fill="#364c2f1c"/>' +
+      '<circle r="228" fill="#c9b894"/><circle r="228" fill="none" stroke="#efe3c4" stroke-width="4"/><circle r="204" fill="#fffdf6"/>' +
+      '<g class="rk-focos">' + focos + '</g><g class="rk-rot" transform="rotate(' + giro + ')">' + segs + '</g><g>' + gar + '</g>' +
+      '<g class="rk-hub"><circle r="52" cy="4" fill="#0002"/><circle r="50" fill="#fff"/><circle r="45" fill="none" stroke="#c9b894" stroke-width="2"/><circle r="41" fill="#56633f"/>' +
+      '<text text-anchor="middle" y="9" fill="#fff">' + esc(t("Girar", "Spin")) + '</text></g>' +
+      '<g class="rk-flecha2" transform="rotate(' + flecha2 + ')" fill="#56633f" stroke="#fff">' + flecha.replace('<path transform', '<path fill="#fff" stroke="none" transform') + '</g>' +
+      '<g class="rk-flecha1" fill="#fff" stroke="#b5838d">' + flecha.replace('<path transform', '<path fill="#b5838d" stroke="none" transform') + '</g>' +
+      '</svg>';
+  }
+
+  function pantallaRuleta() {
+    var cats = cfg.categorias, n = cats.length, a = 360 / n;
+    var caja = el("div", { class: "rk-ruleta" });
+    caja.innerHTML = svgRuleta(cats);
+    var svg = caja.firstChild, rot = svg.querySelector(".rk-rot"), f1 = svg.querySelector(".rk-flecha1"), f2 = svg.querySelector(".rk-flecha2");
     var titulo = el("h1", { class: "rk-h1", text: t("Gira la ruleta", "Spin the wheel") });
     var texto = el("p", { class: "rk-gira", text: t("Te tocan " + cfg.retosPorPersona + " retos para esta noche.", "You'll get " + cfg.retosPorPersona + " challenges for tonight.") });
     var boton = el("button", { type: "button", class: "rk-btn", text: t("Girar la ruleta", "Spin the wheel") });
     var abajo = el("div", { class: "rk-abajo" }, [el("p", { class: "rk-kicker", text: t("Retos de la fiesta", "Party challenges") }), titulo, texto, boton]);
-    var abajoInicial = Array.prototype.slice.call(abajo.childNodes);
+    var petalos = el("div", { class: "rk-petalos", "aria-hidden": "true" });
+    for (var q = 0; q < 12; q++) petalos.appendChild(el("i", { style: "left:" + ((q * 37) % 100) + "%;animation-duration:" + (11 + (q * 5) % 9) + "s;animation-delay:" + (-q * 1.7) + "s" }));
+    var ocupado = false;
 
+    function poner() { rot.setAttribute("transform", "rotate(" + giro + ")"); f2.setAttribute("transform", "rotate(" + flecha2 + ")"); }
     function girarYa() {
-      if (tocar.disabled) return;
-      tocar.disabled = true; boton.disabled = true;
-      vaiven.classList.remove("vaiven");
+      if (ocupado) return;
+      ocupado = true; boton.disabled = true;
+      svg.classList.add("rapido"); svg.classList.remove("gano");
       vibrar(20);
       titulo.textContent = t("Girando…", "Spinning…");
-      texto.textContent = t("Mira dónde para…", "See where it stops…");
-      boton.hidden = true;
-      // Mientras responde el servidor la rueda ya va girando.
-      rueda.style.transition = "transform 1.2s cubic-bezier(.5,0,1,1)";
-      giro += 360; rueda.style.transform = "rotate(" + giro + "deg)";
-      var inicio = Date.now();
-      api("/api/girar", { method: "POST", body: { id: miId } }).then(function (e) {
+      texto.textContent = t("Mira dónde paran las flechas…", "See where the pointers stop…");
+      var quieto = sinMovimiento(), resp = null, err = null, ult = null, seg = Math.floor(giro / a), golpe = 0;
+      api("/api/girar", { method: "POST", body: { id: miId } }).then(function (e) { resp = e; }, function (e) { err = e; });
+      var inicio = performance.now();
+      // Mientras responde el servidor la rueda ya gira a velocidad pareja.
+      function libre(ts) {
+        var dt = ult == null ? 0 : ts - ult; ult = ts;
+        giro += dt * 0.9; flecha2 -= dt * 0.5; tic(); poner();
+        if (err) return fallo(err);
+        if (resp && ts - inicio > 500) return frenar(resp);
+        requestAnimationFrame(libre);
+      }
+      function tic() {
+        var k = Math.floor(giro / a);
+        if (k !== seg) { seg = k; golpe = 1; sonar(900, 0.04, 0.05, "square"); }
+        golpe *= 0.86;
+        f1.setAttribute("transform", golpe > 0.02 ? "rotate(" + (-20 * golpe) + " 0 -250)" : "");
+      }
+      function frenar(e) {
         var ids = cats.map(function (c) { return c.id; });
-        var i0 = ids.indexOf(e.retos[0].cat), i1 = ids.indexOf((e.retos[1] || e.retos[0]).cat);
-        var quieto = sinMovimiento();
-        function hasta(i, vueltas) {   // deja el gajo i bajo la flecha (arriba)
-          var destino = ((360 - (i * paso + paso / 2)) % 360 + 360) % 360, actual = ((giro % 360) + 360) % 360;
-          giro += 360 * vueltas + ((destino - actual + 360) % 360);
-          rueda.style.transform = "rotate(" + giro + "deg)";
+        var j1 = ids.indexOf(e.retos[0].cat), j2 = ids.indexOf((e.retos[1] || e.retos[0]).cat);
+        function off() { return 0.3 + Math.random() * 0.4; }
+        var desde = giro, hasta = desde + 1440 + ((360 - (j1 + off()) * a - desde) % 360 + 360) % 360;
+        var d2 = flecha2, meta = hasta + (j2 + off()) * a, h2 = d2 - 1080 - ((d2 - meta) % 360 + 360) % 360;
+        var T = quieto ? 1 : 4200, U = quieto ? 1 : 5600, t0 = null, marcado = false;
+        function suave(p) { return 1 - Math.pow(1 - p, 3.4); }
+        function ganar(j) {
+          var g = rot.children[j]; if (g) g.classList.add("gana");
+          sonar(784, 0.4, 0.1, "sine"); vibrar(30);
         }
-        function prender(i, k) {
-          gajos[i].classList.add("is-on"); vibrar(30);
-          var c = cats[i];
-          chips.appendChild(el("span", { class: "rk-chip pop" }, [ico(IC[c.id] || IC.detalle, 18, 1.6), t(c.es, c.en)]));
-          titulo.textContent = k ? t("¡Listo!", "Done!") : t("Uno más…", "One more…");
-          texto.textContent = k ? t("Estos son tus retos", "Here are your challenges") : t("Ya salió tu primer reto", "Your first challenge is in");
-        }
-        setTimeout(function () {
-          rueda.style.transition = quieto ? "none" : "transform 3s cubic-bezier(.12,.72,.08,1)";
-          hasta(i0, 4);
-          setTimeout(function () {
-            prender(i0, 0);
-            rueda.style.transition = quieto ? "none" : "transform 1.05s cubic-bezier(.35,.05,.2,1)";
-            hasta(i1, 1);
-            setTimeout(function () {
-              prender(i1, 1); vibrar([30, 50, 30]);
-              setTimeout(function () { est = e; repartir = true; pintar(); window.scrollTo(0, 0); }, quieto ? 400 : 900);
-            }, quieto ? 80 : 1100);
-          }, quieto ? 80 : 3050);
-        }, Math.max(0, 1200 - (Date.now() - inicio)));
-      }, function (err) {
-        tocar.disabled = false; boton.disabled = false;
-        abajo.replaceChildren.apply(abajo, abajoInicial);
-        titulo.textContent = t("Gira la ruleta", "Spin the wheel"); boton.hidden = false;
+        (function paso(ts) {
+          if (t0 == null) t0 = ts;
+          var p = Math.min(1, (ts - t0) / T), u = Math.min(1, (ts - t0) / U);
+          giro = desde + (hasta - desde) * suave(p);
+          flecha2 = d2 + (h2 - d2) * suave(u);
+          tic(); poner();
+          if (p === 1 && !marcado) { marcado = true; ganar(j1); titulo.textContent = t("¡Uno!", "One!"); texto.textContent = t(t(cats[j1].es, cats[j1].en) + "… y falta la flecha verde", t(cats[j1].es, cats[j1].en) + "… now the green pointer"); }
+          if (u < 1) return requestAnimationFrame(paso);
+          f1.removeAttribute("transform");
+          flecha2 = ((flecha2 % 360) + 360) % 360; poner();
+          ganar(j2); svg.classList.remove("rapido"); svg.classList.add("gano");
+          titulo.textContent = t("¡Listo!", "Done!"); texto.textContent = t("Abre tus retos…", "Open your challenges…");
+          vibrar([30, 50, 30]);
+          setTimeout(function () { revelar(e); }, quieto ? 200 : 1100);
+        })(performance.now());
+      }
+      function fallo(e) {
+        ocupado = false; boton.disabled = false; svg.classList.remove("rapido");
+        titulo.textContent = t("Gira la ruleta", "Spin the wheel");
         texto.textContent = t("Te tocan " + cfg.retosPorPersona + " retos para esta noche.", "You'll get " + cfg.retosPorPersona + " challenges for tonight.");
-        aviso(err.message || t("No se pudo girar. Revisa tu señal.", "Couldn't spin. Check your signal."), "error");
-      });
+        aviso(e.message || t("No se pudo girar. Revisa tu señal.", "Couldn't spin. Check your signal."), "error");
+      }
+      requestAnimationFrame(libre);
     }
-    tocar.addEventListener("click", girarYa);
+    svg.querySelector(".rk-hub").addEventListener("click", girarYa);
     boton.addEventListener("click", girarYa);
 
     return el("div", { class: "rk-pantalla rk-inicio-p" }, [
+      petalos,
       el("img", { class: "rk-flor rk-flor-1", src: "img/floral-corner.webp", alt: "", "aria-hidden": "true" }),
-      el("img", { class: "rk-flor rk-flor-2", src: "img/floral-corner.webp", alt: "", "aria-hidden": "true" }),
-      el("div", { class: "rk-ruleta" }, [el("div", { class: "rk-halo", "aria-hidden": "true" }), vaiven, pin,
-        el("div", { class: "rk-centro", "aria-hidden": "true", text: "A&K" })]),
-      chips, abajo,
+      caja, abajo,
     ]);
+  }
+
+  // El sobre que se abre y saca las dos tarjetas (con pétalos).
+  function revelar(e) {
+    var quieto = sinMovimiento();
+    var tarjetas = e.retos.map(function (r, k) {
+      var c = categoria(r.cat);
+      return el("div", { class: "rv-card" }, [
+        el("p", { class: "rk-kicker", text: t("Reto 0" + (k + 1), "Challenge 0" + (k + 1)) }),
+        el("h2", { class: "rv-cat", text: t(c.es, c.en) }),
+        el("p", { class: "rv-txt", text: textoReto(r) }),
+      ]);
+    });
+    var listo = el("button", { type: "button", class: "rk-btn rv-btn", text: t("¡A cumplirlos!", "Let's do them!") });
+    var lienzo = el("canvas", { class: "rv-petalos", "aria-hidden": "true" });
+    var capa = el("div", { class: "rv" + (quieto ? " quieto" : ""), role: "dialog", "aria-modal": "true", "aria-label": t("Tus retos", "Your challenges") }, [
+      el("div", { class: "rv-fondo" }),
+      el("div", { class: "rv-sobre rv-atras", "aria-hidden": "true" }, [el("i"), el("i", { class: "rv-solapa" })]),
+      el("div", { class: "rv-sobre rv-frente", "aria-hidden": "true" }, [el("i"), el("i")]),
+      el("div", { class: "rv-sobre rv-arriba", "aria-hidden": "true" }, [el("i"), el("span", { class: "rv-lacre", text: "A&K" })]),
+      el("div", { class: "rv-medio" }, [el("div", { class: "rv-cartas" + (tarjetas.length > 1 ? " duo" : "") }, tarjetas), listo]),
+      lienzo,
+    ]);
+    document.body.classList.add("rk-bloqueo");
+    document.body.appendChild(capa);
+    [523, 659, 784, 1047].forEach(function (f, x) { sonar(f, 0.35, 0.08, "sine", 1.1 + x * 0.16); });
+    if (!quieto) setTimeout(function () { lluvia(lienzo, capa); }, 1400);
+    listo.addEventListener("click", function () {
+      capa.remove(); document.body.classList.remove("rk-bloqueo");
+      est = e; repartir = true; pintar(); window.scrollTo(0, 0);
+    });
+  }
+  function lluvia(c, capa) {
+    var x = c.getContext("2d"), d = Math.min(2, window.devicePixelRatio || 1), W = c.clientWidth, H = c.clientHeight;
+    c.width = W * d; c.height = H * d; x.scale(d, d);
+    var colores = ["#f3d4da", "#ffffff", "#b5838d", "#c9b894", "#aebf92"];
+    var P = []; for (var i = 0; i < 120; i++) { var L = i % 2; P.push({ x: L ? -10 : W + 10, y: H * 0.75, vx: (L ? 1 : -1) * (3 + Math.random() * W / 70), vy: -(8 + Math.random() * H / 48), a: Math.random() * 6, s: 8 + Math.random() * 8, c: colores[i % 5] }); }
+    var ult = performance.now();
+    (function f(ts) {
+      var k = Math.min(3, (ts - ult) / 16.7), hay = false; ult = ts; x.clearRect(0, 0, W, H);
+      P.forEach(function (p) {
+        p.vy = Math.min(2.6, p.vy + 0.22 * k); p.vx *= Math.pow(0.985, k); p.vx += Math.sin(p.a) * 0.08 * k; p.x += p.vx * k; p.y += p.vy * k; p.a += 0.06 * k;
+        if (p.y > H + 20) return; hay = true;
+        x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.scale(1, Math.cos(p.a * 2)); x.fillStyle = p.c; x.beginPath();
+        x.moveTo(0, p.s); x.bezierCurveTo(-p.s, 0, -p.s * .6, -p.s, 0, -p.s * .7); x.bezierCurveTo(p.s * .6, -p.s, p.s, 0, 0, p.s); x.fill(); x.restore();
+      });
+      if (hay && capa.isConnected) requestAnimationFrame(f); else x.clearRect(0, 0, W, H);
+    })(ult);
   }
 
   // ——— 2 · tus retos: tarjetas para deslizar ———

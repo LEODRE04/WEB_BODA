@@ -59,26 +59,71 @@ body.intro-abierta { overflow: hidden; }
 .iv-pie { position: absolute; left: 20px; right: 20px; bottom: calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .iv-sonido { font-size: 12px; color: #5e6b55; }
 
-/* — ruleta — */
+/* — ruleta (rueda de feria: focos, guirnalda, dos flechas) — */
 .retos.rk-inicio { min-height: calc(100svh - 64px); overflow: hidden; }
-.rk-inicio-p { min-height: calc(100svh - 64px); padding: 0 28px calc(10px + env(safe-area-inset-bottom)); box-sizing: border-box; }
-.rk-ruleta { position: relative; width: 300px; height: 300px; margin-top: 56px; flex: none; }
-.rk-halo { position: absolute; inset: -12px; border-radius: 50%; border: 1px solid #c9b894; animation: rk-halo 2.4s ease-out infinite; }
-.rk-vaiven { position: absolute; inset: 0; }
-.rk-tocar { position: absolute; inset: 0; border: 0; padding: 0; background: none; border-radius: 50%; }
-.rk-rueda { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; border: 3px solid #c9b894; box-shadow: 0 0 0 6px #fff, 0 0 0 7px #c9b894, 0 18px 40px rgba(46,43,37,.14); }
-.rk-rayos { position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(from -0.35deg, rgba(201,184,148,.9) 0 .7deg, transparent .7deg 45deg); }
-.rk-gajo { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: 12px; pointer-events: none; }
-.rk-punto { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: #364c2f; transition: background .3s, transform .3s, color .3s; }
-.rk-gajo.is-on .rk-punto { background: #56633f; color: #fff; transform: scale(1.12); }
-.rk-etq { font: 800 9.5px/1.1 Manrope, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #364c2f; max-width: 74px; text-align: center; }
-.rk-pin { position: absolute; top: -26px; left: 133px; width: 34px; height: 44px; filter: drop-shadow(0 3px 6px rgba(40,50,30,.3)); }
-.rk-centro { position: absolute; left: 106px; top: 106px; width: 88px; height: 88px; border-radius: 50%; background: #faf8f1; border: 2px solid #56633f;
-  box-shadow: 0 6px 18px rgba(46,43,37,.14); display: grid; place-items: center; font: 30px Parisienne, cursive; color: #364c2f; pointer-events: none; }
-.rk-chips { min-height: 46px; margin-top: 22px; display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; }
-.rk-chip { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 99px; background: #56633f; color: #fff; font: 700 14px/1 Manrope, system-ui, sans-serif; }
-.rk-abajo { margin-top: auto; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; position: relative; }
-.rk-gira { margin: 0 0 18px; font-size: 17px; line-height: 1.45; color: #5e6b55; }
+.rk-inicio-p { min-height: calc(100svh - 64px); padding: 0 24px calc(10px + env(safe-area-inset-bottom)); box-sizing: border-box; overflow: hidden; }
+.rk-ruleta { position: relative; z-index: 1; width: min(380px, 96vw); margin-top: 28px; flex: none; }
+.rk-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.rk-seg text { font: 800 16px Manrope, system-ui, sans-serif; }
+.rk-seg { transition: opacity .25s; }
+.rk-svg.gano .rk-seg { opacity: .3; }
+.rk-svg.gano .rk-seg.gana { opacity: 1; animation: rk-parpadeo .22s 5 alternate; }
+@keyframes rk-parpadeo { to { opacity: .55; } }
+.rk-svg .rk-seg.gana { opacity: 1; }
+.rk-foco { fill: #fff; animation: rk-foco 1.2s steps(2, jump-none) infinite; }
+.rk-foco:nth-child(even) { animation-delay: -.6s; }
+.rk-svg.rapido .rk-foco { animation-duration: .3s; }
+.rk-svg.rapido .rk-foco:nth-child(even) { animation-delay: -.15s; }
+@keyframes rk-foco { from { fill: #fff; } to { fill: #f3d4da; } }
+.rk-hub { cursor: pointer; }
+.rk-hub text { font: 400 30px Parisienne, cursive; }
+.rk-petalos { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.rk-petalos i { position: absolute; top: -30px; width: 14px; height: 18px; border-radius: 80% 10% 70% 20%; background: #f3d4da; opacity: .7; animation: rk-petalo linear infinite; }
+.rk-petalos i:nth-child(3n) { background: #e1eecc; }
+.rk-petalos i:nth-child(3n+1) { background: #ffffff; box-shadow: 0 0 0 1px #efe3c4; }
+@keyframes rk-petalo { to { transform: translate(90px, 110vh) rotate(540deg); } }
+.rk-abajo { margin-top: auto; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; position: relative; z-index: 1; }
+.rk-gira { margin: 0 0 16px; font-size: 17px; line-height: 1.45; color: #5e6b55; min-height: 1.45em; }
+
+/* — el sobre que revela los retos — */
+.rv { position: fixed; inset: 0; z-index: 85; overflow: hidden; color: #364c2f; font-family: Manrope, system-ui, sans-serif; }
+.rv-fondo { position: absolute; inset: 0; background: radial-gradient(circle at 50% 40%, #ffffff 0, #f0fae1 55%, #e1eecc 100%); animation: rv-fondo .55s cubic-bezier(.6,0,.3,1) both; }
+@keyframes rv-fondo { from { clip-path: circle(0 at 50% 40%); } to { clip-path: circle(150% at 50% 40%); } }
+.rv-sobre { position: absolute; left: 50%; top: 50%; width: 300px; height: 200px; margin: -80px -150px; opacity: 0; animation: rv-sobre 2.1s both; }
+.rv-sobre i { position: absolute; inset: 0; }
+.rv-atras { z-index: 1; }
+.rv-atras i:first-child { background: #c9b894; border-radius: 8px; }
+.rv-solapa { transform-origin: top; background: #fffaf0; clip-path: polygon(0 0, 100% 0, 50% 62%); animation: rv-abre .5s .55s ease-in both; }
+.rv-frente { z-index: 3; }
+.rv-frente i:first-child { background: #f6efdc; border-radius: 8px; clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%); }
+.rv-frente i:last-child { background: #ece2c6; border-radius: 8px; clip-path: polygon(0 100%, 50% 46%, 100% 100%); }
+.rv-arriba { z-index: 4; }
+.rv-arriba i { transform-origin: top; background: #fffaf0; clip-path: polygon(0 0, 100% 0, 50% 62%); animation: rv-cierra .3s .5s ease-in both; }
+.rv-lacre { position: absolute; left: 122px; top: 92px; width: 56px; height: 56px; border-radius: 50%; background: #b5838d; color: #fff; display: grid; place-items: center;
+  font: 20px Parisienne, cursive; box-shadow: 0 2px 6px rgba(0,0,0,.2); animation: rv-cierra2 .25s .4s both; }
+@keyframes rv-sobre { 0% { transform: translateY(80vh); opacity: 1; } 18%, 68% { transform: none; opacity: 1; } 100% { transform: translateY(90vh); opacity: 1; } }
+@keyframes rv-cierra { to { transform: scaleY(0); } }
+@keyframes rv-cierra2 { to { transform: scale(0); } }
+@keyframes rv-abre { 0%, 50% { transform: scaleY(0); } 100% { transform: scaleY(-1); } }
+.rv-medio { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+  padding: calc(24px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom)); overflow: auto; animation: rv-z 2.1s both; }
+@keyframes rv-z { 0%, 66% { z-index: 2; } 67%, 100% { z-index: 5; } }
+.rv-cartas { display: grid; gap: 18px; width: min(100%, 420px); }
+.rv-card { position: relative; background: #fff; border-radius: 12px; outline: 1.5px solid #c9b894; outline-offset: -10px; padding: 26px 26px 24px; text-align: center;
+  box-shadow: 0 14px 30px rgba(46,43,37,.16); animation: rv-carta 2.3s both; }
+.duo .rv-card:first-child { --dy: calc(50% + 9px); --ro: -4deg; }
+.duo .rv-card:last-child { --dy: calc(-50% - 9px); --ro: 5deg; }
+@keyframes rv-carta {
+  0%, 44% { transform: translateY(calc(var(--dy, 0px) + 24px)) rotate(var(--ro, 0deg)) scale(.42); opacity: 0; }
+  45% { transform: translateY(calc(var(--dy, 0px) + 24px)) rotate(var(--ro, 0deg)) scale(.42); opacity: 1; }
+  64% { transform: translateY(calc(var(--dy, 0px) - 170px)) rotate(var(--ro, 0deg)) scale(.42); animation-timing-function: cubic-bezier(.2,1.3,.4,1); }
+  100% { transform: none; opacity: 1; } }
+.rv-cat { margin: 2px 0 8px; font: 400 44px/1.05 Parisienne, cursive; color: #56633f; }
+.rv-txt { margin: 0; font: 600 21px/1.25 "Cormorant Garamond", Georgia, serif; color: #364c2f; text-wrap: balance; animation: rk-entra .4s 2s both; }
+.rv-btn { width: min(100%, 420px); flex: none; animation: rk-entra .4s 2.25s both; }
+.rv-petalos { position: absolute; inset: 0; z-index: 6; width: 100%; height: 100%; pointer-events: none; }
+.rv.quieto *, .rv.quieto { animation: none !important; }
+.rv.quieto .rv-sobre { display: none; }
 
 /* — tus retos — */
 .rk-retos { align-items: stretch; padding: 22px 22px 0; }
@@ -247,7 +292,7 @@ body.grab-abierta { overflow: hidden; }
 .tiembla { animation: rk-tiembla .4s ease; }
 @keyframes rk-tiembla { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) {
-  .rk-pantalla *, .rk-capa *, .rk-encima *, .iv * { animation: none !important; transition: none !important; }
+  .rk-pantalla *, .rk-capa *, .rk-encima *, .iv *, .rv * { animation: none !important; transition: none !important; }
   .rk-halo { display: none; }
 }
 
