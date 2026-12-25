@@ -2,63 +2,53 @@
 // (`npm run deploy`). Cada reto tiene:
 //   id     — fijo, no cambiarlo una vez que empiece la fiesta (las
 //            subidas quedan guardadas con este id).
-//   cat    — una de las 8 categorías de la ruleta (CATEGORIAS abajo).
+//   cat    — una de las 6 categorías de la ruleta (CATEGORIAS abajo).
 //   tipo   — "foto", "video" o "cualquiera" (lo que pide el reto).
 //   es/en  — el texto en español y en inglés.
 
 export const CATEGORIAS = [
-  { id: "novios",  icono: "💍", es: "Novios",   en: "The couple" },
-  { id: "selfie",  icono: "🤳", es: "Gente nueva", en: "New people" },
-  { id: "grupo",   icono: "👯", es: "Grupo",    en: "Group" },
-  { id: "baile",   icono: "💃", es: "Baile",    en: "Dance" },
-  { id: "mensaje", icono: "🎬", es: "Mensaje",  en: "Message" },
-  { id: "detalle", icono: "✨", es: "Misión",   en: "Mission" },
-  { id: "brindis", icono: "🥂", es: "Brindis",  en: "Toast" },
-  { id: "familia", icono: "🧡", es: "Familia",  en: "Family" },
+  { id: "selfie",  icono: "🤳", es: "Gente nueva",       en: "New people" },
+  { id: "detalle", icono: "✨", es: "Misión",            en: "Mission" },
+  { id: "novios",  icono: "💍", es: "Novios",            en: "The couple" },
+  { id: "familia", icono: "🧡", es: "Familia y amigos",  en: "Family & friends" },
+  { id: "grupo",   icono: "👯", es: "Grupo",             en: "Group" },
+  { id: "pose",    icono: "⭐", es: "Pose",              en: "Pose" },
 ];
 
 export const RETOS = [
-  // Primero algo divertido que HACER; la foto o el video es la prueba.
-  // Novios
-  { id: "novios-portada",    cat: "novios",  tipo: "foto",  es: "Posa con los novios como si fueran la portada de una revista.", en: "Pose with the couple like you're on a magazine cover." },
-  { id: "novios-paso",       cat: "novios",  tipo: "video", es: "Enséñale tu mejor paso de baile a André o a Krisli y grábenlo juntos.", en: "Teach André or Krisli your best dance move and film it together." },
-  { id: "pose-novios",       cat: "novios",  tipo: "foto",  es: "Imita con alguien una pose de los novios… sin que se den cuenta.", en: "Copy one of the couple's poses with someone… without them noticing." },
-  { id: "novios-cara",       cat: "novios",  tipo: "foto",  es: "Consigue que los novios hagan contigo su cara más chistosa.", en: "Get the couple to pull their funniest face with you." },
-  // Gente nueva
-  { id: "selfie-nuevo",      cat: "selfie",  tipo: "foto",  es: "Haz un amigo nuevo: aprende su nombre y tómense una selfie.", en: "Make a new friend: learn their name and take a selfie." },
-  { id: "selfie-mes",        cat: "selfie",  tipo: "foto",  es: "Encuentra a alguien que cumpla años en tu mismo mes y tómense una foto.", en: "Find someone with a birthday in your month and take a photo." },
-  { id: "selfie-color",      cat: "selfie",  tipo: "foto",  es: "Encuentra a alguien vestido de tu mismo color y posen igualitos.", en: "Find someone wearing your colour and strike the same pose." },
-  { id: "selfie-corazon",    cat: "selfie",  tipo: "foto",  es: "Hagan un corazón con las manos con alguien de otra mesa.", en: "Make a hand heart with someone from another table." },
-  // Grupo
-  { id: "grupo-ocho",        cat: "grupo",   tipo: "foto",  es: "Junta a 8 o más personas en una sola foto. ¡Mientras más locos, mejor!", en: "Get 8 or more people into one photo. The sillier the better!" },
-  { id: "grupo-pelicula",    cat: "grupo",   tipo: "foto",  es: "Recrea con tu mesa el póster de una película famosa.", en: "Recreate a famous movie poster with your table." },
-  { id: "grupo-salto",       cat: "grupo",   tipo: "cualquiera", es: "Que toda tu mesa salte al mismo tiempo.", en: "Get your whole table to jump at the same time." },
-  { id: "grupo-serios",      cat: "grupo",   tipo: "foto",  es: "Foto de tu mesa con la cara más seria posible. El que se ríe, pierde.", en: "Your table's most serious face. First one to laugh loses." },
-  // Baile
-  { id: "baile-trencito",    cat: "baile",   tipo: "video", es: "Arma un trencito de 5 personas o más y grábalo.", en: "Start a conga line of 5 or more people and film it." },
-  { id: "baile-sacar",       cat: "baile",   tipo: "video", es: "Saca a bailar a alguien que todavía no ha bailado.", en: "Get someone who hasn't danced yet onto the dance floor." },
-  { id: "baile-aprende",     cat: "baile",   tipo: "video", es: "Aprende un paso nuevo de alguien y báilenlo juntos.", en: "Learn a new move from someone and dance it together." },
-  { id: "baile-paso",        cat: "baile",   tipo: "video", es: "Graba a alguien bailando su mejor paso.", en: "Film someone doing their best dance move." },
-  // Mensajes
-  { id: "mensaje-reportero", cat: "mensaje", tipo: "video", es: "Sé reportero de la boda: entrevista a alguien en 15 segundos.", en: "Be the wedding reporter: interview someone in 15 seconds." },
-  { id: "mensaje-consejo",   cat: "mensaje", tipo: "video", es: "Graba a tu mesa dándole un consejo a los novios.", en: "Film your table giving the couple some advice." },
-  { id: "mensaje-conocio",   cat: "mensaje", tipo: "video", es: "Graba a alguien contando cómo conoció a André o a Krisli.", en: "Film someone telling how they met André or Krisli." },
-  { id: "mensaje-prediccion",cat: "mensaje", tipo: "video", es: "Graba a alguien prediciendo cómo serán los novios en 20 años.", en: "Film someone predicting what the couple will be like in 20 years." },
-  // Misiones
-  { id: "mision-equipo",     cat: "detalle", tipo: "foto",  es: "Consigue una foto con el DJ, un mozo o el fotógrafo haciendo un saludo inventado.", en: "Get a photo with the DJ, a waiter or the photographer doing a made-up handshake." },
-  { id: "mision-inicial",    cat: "detalle", tipo: "foto",  es: "Encuentra a alguien cuyo nombre empiece con tu misma letra.", en: "Find someone whose name starts with your initial." },
-  { id: "mision-dramatica",  cat: "detalle", tipo: "foto",  es: "Tómate con alguien la foto más dramática de la noche.", en: "Take the most dramatic photo of the night with someone." },
-  { id: "detalle-postre",    cat: "detalle", tipo: "foto",  es: "Foto con el postre antes de que desaparezca (prueba que lo cuidaste).", en: "Photo with the dessert before it disappears (proof you guarded it)." },
-  // Brindis
-  { id: "brindis-otra-mesa", cat: "brindis", tipo: "cualquiera", es: "Brinda con alguien de otra mesa que no conozcas.", en: "Toast with someone from another table you don't know." },
-  { id: "brindis-inventa",   cat: "brindis", tipo: "video", es: "Inventa un brindis de 10 segundos para los novios y grábalo.", en: "Make up a 10-second toast for the couple and film it." },
-  { id: "brindis-copas",     cat: "brindis", tipo: "foto",  es: "Choca copas con 4 personas o más al mismo tiempo.", en: "Clink glasses with 4 or more people at once." },
-  { id: "brindis-mesa",      cat: "brindis", tipo: "video", es: "Que tu mesa haga un brindis por los novios.", en: "Get your table to toast the couple." },
-  // Familia
-  { id: "familia-krisli",    cat: "familia", tipo: "foto",  es: "Busca a alguien de la familia de Krisli y tómense una foto.", en: "Find someone from Krisli's family and take a photo." },
-  { id: "familia-andre",     cat: "familia", tipo: "foto",  es: "Busca a alguien de la familia de André y tómense una foto.", en: "Find someone from André's family and take a photo." },
-  { id: "familia-pareja",    cat: "familia", tipo: "video", es: "Pídele a la pareja con más años juntos su secreto de amor.", en: "Ask the couple who's been together longest for their secret." },
-  { id: "familia-lejos",     cat: "familia", tipo: "foto",  es: "Encuentra a quien vino desde más lejos y tómense una foto.", en: "Find whoever travelled the farthest and take a photo." },
+  // Ceremonia cristiana: sin alcohol ni baile. 29 de foto y 3 de video.
+  { id: "selfie-nuevo", cat: "selfie", tipo: "foto", es: "Haz un amigo nuevo: aprende su nombre y tómense una selfie.", en: "Make a new friend: learn their name and take a selfie." },
+  { id: "selfie-mes", cat: "selfie", tipo: "foto", es: "Encuentra a alguien que cumpla años en tu mismo mes y tómense una foto.", en: "Find someone with a birthday in your month and take a photo." },
+  { id: "selfie-color", cat: "selfie", tipo: "foto", es: "Encuentra a alguien vestido de tu mismo color y posen igualitos.", en: "Find someone wearing your colour and strike the same pose." },
+  { id: "selfie-origen", cat: "selfie", tipo: "foto", es: "Busca a alguien que conozca a los novios de un lugar distinto al tuyo (trabajo, universidad, iglesia, familia) y tómense una foto.", en: "Find someone who knows the couple from a different place than you (work, university, church, family) and take a photo." },
+  { id: "selfie-profesion", cat: "selfie", tipo: "foto", es: "Encuentra a alguien que trabaje en algo totalmente distinto a ti y tómense una foto \"intercambiando profesiones\".", en: "Find someone whose job is totally different from yours and take a photo \"swapping professions\"." },
+  { id: "selfie-universidad", cat: "selfie", tipo: "foto", es: "Encuentra a alguien que haya estudiado en la misma universidad que tú, o en la misma carrera, y tómense una foto.", en: "Find someone who went to your university, or studied your field, and take a photo." },
+  { id: "selfie-otra-familia", cat: "selfie", tipo: "foto", es: "Conoce a alguien de \"la otra familia\" y descubran algo que tengan en común. ¡Foto!", en: "Meet someone from \"the other family\" and find something you have in common. Photo!" },
+  { id: "mision-equipo", cat: "detalle", tipo: "foto", es: "Foto con el fotógrafo o un mozo haciendo un saludo inventado.", en: "Photo with the photographer or a waiter doing a made-up handshake." },
+  { id: "mision-inicial", cat: "detalle", tipo: "foto", es: "Encuentra a alguien cuyo nombre empiece con tu misma letra y tómense una foto.", en: "Find someone whose name starts with your initial and take a photo." },
+  { id: "detalle-postre", cat: "detalle", tipo: "foto", es: "Foto con el postre antes de que desaparezca.", en: "Photo with the dessert before it disappears." },
+  { id: "mision-lejos", cat: "detalle", tipo: "foto", es: "Descubre quién vino desde más lejos y tómense una foto.", en: "Find out who came from the farthest away and take a photo." },
+  { id: "mision-antiguo", cat: "detalle", tipo: "foto", es: "Encuentra a la persona que conoce a André o a Krisli desde hace más años y tómense una foto.", en: "Find the person who has known André or Krisli the longest and take a photo." },
+  { id: "mision-hermanos", cat: "detalle", tipo: "foto", es: "Encuentra a alguien que tenga tu mismo número de hermanos y tómense una foto mostrándolo con los dedos.", en: "Find someone with the same number of siblings as you and show it with your fingers in a photo." },
+  { id: "mision-deco", cat: "detalle", tipo: "foto", es: "Foto con el detalle de la decoración que más te guste.", en: "Photo with your favourite decoration detail." },
+  { id: "novios-portada", cat: "novios", tipo: "foto", es: "Posa con los novios como si fueran la portada de una revista.", en: "Pose with the couple like you're on a magazine cover." },
+  { id: "novios-cara", cat: "novios", tipo: "foto", es: "Consigue que los novios hagan contigo su cara más chistosa.", en: "Get the couple to pull their funniest face with you." },
+  { id: "pose-novios", cat: "novios", tipo: "foto", es: "Imita con alguien una pose de los novios… sin que se den cuenta.", en: "Copy one of the couple's poses with someone… without them noticing." },
+  { id: "novios-corazon", cat: "novios", tipo: "foto", es: "Foto haciendo un corazón con las manos junto a los novios.", en: "Photo making a hand heart next to the couple." },
+  { id: "novios-gusto", cat: "novios", tipo: "video", es: "Pregúntale a André o a Krisli qué fue lo primero que le gustó del otro y grábalo.", en: "Ask André or Krisli what they first liked about the other and film it." },
+  { id: "amigos-trabajo", cat: "familia", tipo: "foto", es: "Junta en una foto a los amigos del trabajo de André o de Krisli.", en: "Get André's or Krisli's work friends together in one photo." },
+  { id: "amigos-universidad", cat: "familia", tipo: "foto", es: "Junta en una foto a los amigos de la universidad de los novios.", en: "Get the couple's university friends together in one photo." },
+  { id: "amigos-iglesia", cat: "familia", tipo: "foto", es: "Junta en una foto a los amigos de la iglesia de los novios.", en: "Get the couple's church friends together in one photo." },
+  { id: "familia-generaciones", cat: "familia", tipo: "foto", es: "Foto de tres generaciones de la familia juntas (abuelos, papás, hijos).", en: "Photo of three generations of the family together (grandparents, parents, kids)." },
+  { id: "familia-secreto", cat: "familia", tipo: "video", es: "Pídele a la pareja con más años de casados su secreto de amor y grábalo.", en: "Ask the longest-married couple for their secret to love and film it." },
+  { id: "grupo-ocho", cat: "grupo", tipo: "foto", es: "Junta a 8 o más personas que no se conocían en una sola foto.", en: "Get 8 or more people who didn't know each other into one photo." },
+  { id: "grupo-pelicula", cat: "grupo", tipo: "foto", es: "Recrea con tus amigos el póster de una película famosa.", en: "Recreate a famous movie poster with your friends." },
+  { id: "grupo-salto", cat: "grupo", tipo: "foto", es: "Foto de tu grupo saltando al mismo tiempo.", en: "Photo of your group jumping at the same time." },
+  { id: "grupo-serios", cat: "grupo", tipo: "foto", es: "Foto de tu grupo con la cara más seria posible. El que se ríe, pierde.", en: "Your group's most serious face. First one to laugh loses." },
+  { id: "pose-dramatica", cat: "pose", tipo: "foto", es: "Tómate con alguien la foto más dramática de la noche.", en: "Take the most dramatic photo of the night with someone." },
+  { id: "pose-acepto", cat: "pose", tipo: "foto", es: "Foto de \"¡sí acepto!\" con alguien, con la cara más emocionada.", en: "An \"I do!\" photo with someone, with your most excited face." },
+  { id: "pose-disco", cat: "pose", tipo: "foto", es: "Foto con alguien como si fueran la portada de un disco.", en: "Photo with someone like you're an album cover." },
+  { id: "pose-reportero", cat: "pose", tipo: "video", es: "Sé reportero de la boda: entrevista a alguien en 15 segundos.", en: "Be the wedding reporter: interview someone in 15 seconds." },
 ];
 
 // Reto comodín: lo que suban sin reto ("momento libre"). No sale en la

@@ -129,7 +129,7 @@
     // no saldría para quien abrió el link antes.
     if (!API || (!forzar && leer("fiesta_intro"))) return;
     guardar("fiesta_intro", "1");
-    var v = el("video", { class: "iv-video", src: "video/intro-retos.mp4?v=202612250014", poster: "video/intro-retos.jpg?v=202612250014", playsinline: true, preload: "none" });
+    var v = el("video", { class: "iv-video", src: "video/intro-retos.mp4?v=202612250129", poster: "video/intro-retos.jpg?v=202612250129", playsinline: true, preload: "none" });
     var barra = el("span", { class: "iv-barra-llena" });
     var tiempo = el("span", { class: "iv-tiempo", text: "0:00 / 0:20" });
     var pausa = el("button", { type: "button", class: "iv-pausa", "aria-label": t("Pausar", "Pause") });
@@ -205,6 +205,7 @@
     detalle: "M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z",
     brindis: "M6 3h5l-.4 5a2.1 2.1 0 0 1-4.2 0zM8.5 10v9M6 19h5M13.4 3h5l-.4 5a2.1 2.1 0 0 1-4.2 0zM15.9 10v9M13.4 19h5",
     familia: "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z",
+    pose: "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z",
     libre: "M5 19C5 10 10 5 19 5c0 9-5 14-14 14zM5 19l8-8",
     camara: "M5.5 7h13a2.5 2.5 0 0 1 2.5 2.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-8A2.5 2.5 0 0 1 5.5 7zM9 7l1.5-2.5h3L15 7M8.5 13.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0",
     video: "M5 6h8a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 13 18H5a2.5 2.5 0 0 1-2.5-2.5v-7A2.5 2.5 0 0 1 5 6zM15.5 10.5l6-3.5v10l-6-3.5",
@@ -290,12 +291,18 @@
     };
   })();
 
+  // Nombres largos ("Familia y amigos") van en dos líneas para que entren en su gajo.
+  function etiqueta(x) {
+    if (x.length <= 12 || x.indexOf(" ") < 0) return esc(x);
+    var p = x.split(" "), mitad = Math.ceil(p.length / 2);
+    return '<tspan x="186" dy="-0.55em">' + esc(p.slice(0, mitad).join(" ")) + '</tspan><tspan x="186" dy="1.1em">' + esc(p.slice(mitad).join(" ")) + "</tspan>";
+  }
   function svgRuleta(cats) {
     var n = cats.length, a = 360 / n;
     var segs = cats.map(function (c, j) {
       var k = COLORES[j % COLORES.length], m = j * a + a / 2;
       return '<g class="rk-seg"><path d="M0 0L' + pol(200, j * a) + "A200 200 0 0 1 " + pol(200, j * a + a) + 'Z" fill="' + k[0] + '" stroke="#e3d6b4" stroke-width="1.5"/>' +
-        '<text transform="rotate(' + (m - 90) + ')" x="186" text-anchor="end" dominant-baseline="central" fill="' + k[1] + '">' + esc(t(c.es, c.en)) + "</text></g>";
+        '<text transform="rotate(' + (m - 90) + ')" x="186" text-anchor="end" dominant-baseline="central" fill="' + k[1] + '">' + etiqueta(t(c.es, c.en)) + "</text></g>";
     }).join("");
     var focos = ""; for (var b = 0; b < 24; b++) focos += '<circle class="rk-foco" r="6" transform="translate(' + pol(216, b * 15 + 7.5) + ')"/>';
     // Guirnalda: hojas en dos arcos del borde y cinco flores en cada uno.
@@ -1131,7 +1138,7 @@
     var videos = {};
     function guardarP() { try { localStorage.setItem("fiesta_prueba", JSON.stringify(P)); } catch (e) {} }
     function cargarLista() {
-      return lista ? Promise.resolve(lista) : import("../worker/src/retos.js").then(function (m) { lista = m; return m; });
+      return lista ? Promise.resolve(lista) : import("../worker/src/retos.js?v=202612250129").then(function (m) { lista = m; return m; });
     }
     function estado() {
       var porId = {}; lista.RETOS.forEach(function (r) { porId[r.id] = r; });
