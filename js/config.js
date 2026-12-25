@@ -88,7 +88,7 @@ window.WEDDING = {
   // Drive (compartida con permiso de edición) para quien quiera subir más
   // de lo que permite la página; vacío = no se muestra.
   fiesta: {
-    apiUrl: "",
+    apiUrl: "https://boda-fiesta.boda-pendientes.workers.dev",
     driveUrl: "",
   },
 

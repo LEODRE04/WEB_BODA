@@ -26,4 +26,4 @@ bucket_name = "boda-fiesta"
 [[d1_databases]]
 binding = "DB"
 database_name = "boda-fiesta"
-database_id = "PENDIENTE"   # lo da `npx wrangler d1 create boda-fiesta`
+database_id = "48b8b1eb-64fa-48ff-bf1a-cb38a6497c54"
