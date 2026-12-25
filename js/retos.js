@@ -333,7 +333,8 @@
     caja.innerHTML = svgRuleta(cats);
     var svg = caja.firstChild, rot = svg.querySelector(".rk-rot"), f1 = svg.querySelector(".rk-flecha1"), f2 = svg.querySelector(".rk-flecha2");
     var titulo = el("h1", { class: "rk-h1", text: t("Gira la ruleta", "Spin the wheel") });
-    var texto = el("p", { class: "rk-gira", text: t("Te tocan " + cfg.retosPorPersona + " retos para esta noche.", "You'll get " + cfg.retosPorPersona + " challenges for tonight.") });
+    function invita() { return t("Deslízala con el dedo para hacerla girar. Te tocan " + cfg.retosPorPersona + " retos.", "Swipe it with your finger to spin. You'll get " + cfg.retosPorPersona + " challenges."); }
+    var texto = el("p", { class: "rk-gira", text: invita() });
     var boton = el("button", { type: "button", class: "rk-btn", text: t("Girar la ruleta", "Spin the wheel") });
     var abajo = el("div", { class: "rk-abajo" }, [el("p", { class: "rk-kicker", text: t("Retos de la fiesta", "Party challenges") }), titulo, texto, boton]);
     var petalos = el("div", { class: "rk-petalos", "aria-hidden": "true" });
@@ -341,8 +342,11 @@
     var ocupado = false;
 
     function poner() { rot.setAttribute("transform", "rotate(" + giro + ")"); f2.setAttribute("transform", "rotate(" + flecha2 + ")"); }
-    function girarYa() {
+    // vel0: grados por ms con que la soltó el dedo (con signo); sin dedo, gira a la derecha.
+    function girarYa(vel0) {
       if (ocupado) return;
+      var dir = typeof vel0 === "number" && vel0 < 0 ? -1 : 1;
+      var vel = typeof vel0 === "number" ? Math.max(0.6, Math.min(2.2, Math.abs(vel0))) : 0.9;
       ocupado = true; boton.disabled = true;
       svg.classList.add("rapido"); svg.classList.remove("gano");
       vibrar(20);
@@ -354,7 +358,8 @@
       // Mientras responde el servidor la rueda ya gira a velocidad pareja.
       function libre(ts) {
         var dt = ult == null ? 0 : ts - ult; ult = ts;
-        giro += dt * 0.9; flecha2 -= dt * 0.5; tic(); poner();
+        vel += (0.9 - vel) * Math.min(1, dt / 600);
+        giro += dir * dt * vel; flecha2 -= dir * dt * 0.5; tic(); poner();
         if (err) return fallo(err);
         if (resp && ts - inicio > 500) return frenar(resp);
         requestAnimationFrame(libre);
@@ -363,14 +368,18 @@
         var k = Math.floor(giro / a);
         if (k !== seg) { seg = k; golpe = 1; sonar(900, 0.04, 0.05, "square"); }
         golpe *= 0.86;
-        f1.setAttribute("transform", golpe > 0.02 ? "rotate(" + (-20 * golpe) + " 0 -250)" : "");
+        f1.setAttribute("transform", golpe > 0.02 ? "rotate(" + (-20 * golpe * dir) + " 0 -250)" : "");
       }
       function frenar(e) {
         var ids = cats.map(function (c) { return c.id; });
         var j1 = ids.indexOf(e.retos[0].cat), j2 = ids.indexOf((e.retos[1] || e.retos[0]).cat);
         function off() { return 0.3 + Math.random() * 0.4; }
-        var desde = giro, hasta = desde + 1440 + ((360 - (j1 + off()) * a - desde) % 360 + 360) % 360;
-        var d2 = flecha2, meta = hasta + (j2 + off()) * a, h2 = d2 - 1080 - ((d2 - meta) % 360 + 360) % 360;
+        var desde = giro, tgt = 360 - (j1 + off()) * a, hasta = dir > 0
+          ? desde + 1440 + ((tgt - desde) % 360 + 360) % 360
+          : desde - 1440 - ((desde - tgt) % 360 + 360) % 360;
+        var d2 = flecha2, meta = hasta + (j2 + off()) * a, h2 = dir > 0
+          ? d2 - 1080 - ((d2 - meta) % 360 + 360) % 360
+          : d2 + 1080 + ((meta - d2) % 360 + 360) % 360;
         var T = quieto ? 1 : 4200, U = quieto ? 1 : 5600, t0 = null, marcado = false;
         function suave(p) { return 1 - Math.pow(1 - p, 3.4); }
         function ganar(j) {
@@ -396,13 +405,55 @@
       function fallo(e) {
         ocupado = false; boton.disabled = false; svg.classList.remove("rapido");
         titulo.textContent = t("Gira la ruleta", "Spin the wheel");
-        texto.textContent = t("Te tocan " + cfg.retosPorPersona + " retos para esta noche.", "You'll get " + cfg.retosPorPersona + " challenges for tonight.");
+        texto.textContent = invita();
         aviso(e.message || t("No se pudo girar. Revisa tu señal.", "Couldn't spin. Check your signal."), "error");
       }
       requestAnimationFrame(libre);
     }
-    svg.querySelector(".rk-hub").addEventListener("click", girarYa);
-    boton.addEventListener("click", girarYa);
+    // Con el dedo: la rueda sigue al dedo y, si la suelta con impulso, gira.
+    var arrastre = null, recienArrastro = false;
+    function angulo(ev) {
+      var m = svg.getScreenCTM(), cx = m.e, cy = m.f; // el centro de la rueda es (0,0)
+      return Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI;
+    }
+    svg.addEventListener("pointerdown", function (ev) {
+      if (ocupado) return;
+      arrastre = { ang: angulo(ev), muestras: [{ t: performance.now(), g: giro }], movio: 0, seg: Math.floor(giro / a) };
+      arrastre.id = ev.pointerId;
+    });
+    svg.addEventListener("pointermove", function (ev) {
+      if (!arrastre || ocupado) return;
+      var x = angulo(ev), d = x - arrastre.ang;
+      if (d > 180) d -= 360; if (d < -180) d += 360;
+      arrastre.ang = x; arrastre.movio += Math.abs(d);
+      // Se "agarra" la rueda recién cuando el dedo se mueve: un toque simple sigue siendo un clic.
+      if (arrastre.movio > 4 && !svg.classList.contains("arrastrando")) {
+        try { svg.setPointerCapture(arrastre.id); } catch (_) {}
+        svg.classList.add("arrastrando");
+      }
+      giro += d; flecha2 -= d * 0.5; poner();
+      var k = Math.floor(giro / a);
+      if (k !== arrastre.seg) { arrastre.seg = k; sonar(900, 0.03, 0.04, "square"); }
+      var ahora = performance.now();
+      arrastre.muestras.push({ t: ahora, g: giro });
+      while (arrastre.muestras.length > 2 && ahora - arrastre.muestras[0].t > 120) arrastre.muestras.shift();
+      ev.preventDefault();
+    });
+    function soltar() {
+      if (!arrastre) return;
+      var m = arrastre.muestras, ahora = performance.now(), v = 0, viejo = m[0];
+      var ultimo = m[m.length - 1];
+      if (ahora - ultimo.t < 90 && ultimo.t > viejo.t) v = (ultimo.g - viejo.g) / (ultimo.t - viejo.t);
+      recienArrastro = arrastre.movio > 6;
+      arrastre = null; svg.classList.remove("arrastrando");
+      setTimeout(function () { recienArrastro = false; }, 50);
+      if (Math.abs(v) > 0.25) girarYa(v);
+      else if (recienArrastro) texto.textContent = t("¡Más fuerte! Deslízala rápido y suéltala.", "Harder! Swipe fast and let go.");
+    }
+    svg.addEventListener("pointerup", soltar);
+    svg.addEventListener("pointercancel", soltar);
+    svg.querySelector(".rk-hub").addEventListener("click", function () { if (!recienArrastro) girarYa(); });
+    boton.addEventListener("click", function () { girarYa(); });
 
     return el("div", { class: "rk-pantalla rk-inicio-p" }, [
       petalos,

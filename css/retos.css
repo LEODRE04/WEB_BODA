@@ -298,3 +298,7 @@ body.grab-abierta { overflow: hidden; }
   .rk-halo { display: none; }
 }
 
+
+/* La ruleta se gira con el dedo */
+.rk-ruleta svg { touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
+.rk-ruleta svg.arrastrando { cursor: grabbing; }
