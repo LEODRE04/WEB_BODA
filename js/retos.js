@@ -182,7 +182,7 @@
   function vibrar(p) { if (navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} }
   function sinMovimiento() { return window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; }
   function primerNombre() { return est && est.nombre ? est.nombre.trim().split(" ")[0] : ""; }
-  var LIBRE = { id: "libre", cat: "libre", tipo: "cualquiera", es: "Momento libre", en: "Free moment" };
+  var LIBRE = { id: "libre", cat: "libre", tipo: "cualquiera", es: "Sube cualquier otro momento lindo que hayas visto", en: "Share any other lovely moment you saw" };
 
   // ——— arranque ———
   function iniciar() {
@@ -362,11 +362,11 @@
     var hechos = archivosDe(reto.id), hecho = hechos.length > 0;
     var tipo = reto.tipo;
     var art = el("article", { class: "rk-card" + (hecho ? " is-hecho" : "") + (repartir ? " reparte" : ""), style: repartir ? "animation-delay:" + i * 110 + "ms" : null });
-    art.appendChild(el("p", { class: "rk-num", text: libre ? t("Extra", "Extra") : t("Reto " + (i + 1) + " de " + nRetos, "Challenge " + (i + 1) + " of " + nRetos) }));
+    art.appendChild(el("p", { class: "rk-num", text: libre ? t("Algo más", "Something else") : t("Reto " + (i + 1) + " de " + nRetos, "Challenge " + (i + 1) + " of " + nRetos) }));
     if (!hecho) {
       art.appendChild(el("div", { class: "rk-ico" }, [ico(IC[reto.cat] || IC.libre, 34, 1.4)]));
       art.appendChild(el("p", { class: "rk-txt", text: textoReto(reto) }));
-      if (libre) art.appendChild(el("p", { class: "rk-sub", text: t("¿Viste algo bonito o divertido? Compártelo también.", "Saw something lovely or fun? Share it too.") }));
+      if (libre) art.appendChild(el("p", { class: "rk-sub", text: t("No tiene que ser un reto: lo que te haya hecho sonreír.", "It doesn't have to be a challenge: anything that made you smile.") }));
     } else {
       art.appendChild(el("div", { class: "rk-polaroid-caja" }, [
         el("div", { class: "rk-polaroid pop" }, [miniatura(hechos[0], "rk-polaroid-img")]),

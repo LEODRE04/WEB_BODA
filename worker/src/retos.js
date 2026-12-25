@@ -63,4 +63,4 @@ export const RETOS = [
 
 // Reto comodín: lo que suban sin reto ("momento libre"). No sale en la
 // ruleta.
-export const LIBRE = { id: "libre", cat: "detalle", tipo: "cualquiera", es: "Momento libre", en: "Free moment" };
+export const LIBRE = { id: "libre", cat: "detalle", tipo: "cualquiera", es: "Un momento lindo de la fiesta", en: "A lovely moment from the party" };
