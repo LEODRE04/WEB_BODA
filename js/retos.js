@@ -129,7 +129,7 @@
     // no saldría para quien abrió el link antes.
     if (!API || (!forzar && leer("fiesta_intro"))) return;
     guardar("fiesta_intro", "1");
-    var v = el("video", { class: "iv-video", src: "video/intro-retos.mp4?v=202612250129", poster: "video/intro-retos.jpg?v=202612250129", playsinline: true, preload: "none" });
+    var v = el("video", { class: "iv-video", src: "video/intro-retos.mp4?v=202612250156", poster: "video/intro-retos.jpg?v=202612250156", playsinline: true, preload: "none" });
     var barra = el("span", { class: "iv-barra-llena" });
     var tiempo = el("span", { class: "iv-tiempo", text: "0:00 / 0:20" });
     var pausa = el("button", { type: "button", class: "iv-pausa", "aria-label": t("Pausar", "Pause") });
@@ -1138,7 +1138,7 @@
     var videos = {};
     function guardarP() { try { localStorage.setItem("fiesta_prueba", JSON.stringify(P)); } catch (e) {} }
     function cargarLista() {
-      return lista ? Promise.resolve(lista) : import("../worker/src/retos.js?v=202612250129").then(function (m) { lista = m; return m; });
+      return lista ? Promise.resolve(lista) : import("../worker/src/retos.js?v=202612250156").then(function (m) { lista = m; return m; });
     }
     function estado() {
       var porId = {}; lista.RETOS.forEach(function (r) { porId[r.id] = r; });
