@@ -129,7 +129,7 @@
     // no saldría para quien abrió el link antes.
     if (!API || (!forzar && leer("fiesta_intro"))) return;
     guardar("fiesta_intro", "1");
-    var v = el("video", { class: "iv-video", src: "video/intro-retos.mp4", poster: "video/intro-retos.jpg", playsinline: true, preload: "none" });
+    var v = el("video", { class: "iv-video", src: "video/intro-retos.mp4?v=202612250014", poster: "video/intro-retos.jpg?v=202612250014", playsinline: true, preload: "none" });
     var barra = el("span", { class: "iv-barra-llena" });
     var tiempo = el("span", { class: "iv-tiempo", text: "0:00 / 0:20" });
     var pausa = el("button", { type: "button", class: "iv-pausa", "aria-label": t("Pausar", "Pause") });
