@@ -348,3 +348,14 @@ body.rk-bloqueo { overflow: hidden; }
   .rk-pantalla *, .rk-capa *, .rk-celebra, .rk-celebra * { animation: none !important; transition: none !important; }
   .rk-halo { display: none; }
 }
+
+/* tarjeta "otro momento lindo" */
+.rk-card.is-libre { background: linear-gradient(160deg, #fff2eb 0%, #faf8f1 55%, #f0fae1 100%); border-color: #c9b894; }
+.rk-polas { position: relative; width: 150px; height: 104px; margin-top: 18px; }
+.rk-pola { position: absolute; top: 4px; width: 78px; height: 88px; padding: 6px 6px 18px; background: #ffffff; box-shadow: 0 6px 16px rgba(46,43,37,.16);
+  display: grid; place-items: center; color: #56633f; }
+.rk-pola::before { content: ""; position: absolute; inset: 6px 6px 18px; background: #f0fae1; z-index: 0; }
+.rk-pola svg { position: relative; z-index: 1; }
+.rk-pola-1 { left: 6px; transform: rotate(-9deg); }
+.rk-pola-1::before { background: #fff2eb; }
+.rk-pola-2 { right: 6px; top: 0; transform: rotate(7deg); }

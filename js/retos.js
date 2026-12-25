@@ -361,12 +361,19 @@
     var libre = reto.id === "libre";
     var hechos = archivosDe(reto.id), hecho = hechos.length > 0;
     var tipo = reto.tipo;
-    var art = el("article", { class: "rk-card" + (hecho ? " is-hecho" : "") + (repartir ? " reparte" : ""), style: repartir ? "animation-delay:" + i * 110 + "ms" : null });
+    var art = el("article", { class: "rk-card" + (libre ? " is-libre" : "") + (hecho ? " is-hecho" : "") + (repartir ? " reparte" : ""), style: repartir ? "animation-delay:" + i * 110 + "ms" : null });
     art.appendChild(el("p", { class: "rk-num", text: libre ? t("Algo más", "Something else") : t("Reto " + (i + 1) + " de " + nRetos, "Challenge " + (i + 1) + " of " + nRetos) }));
-    if (!hecho) {
+    if (!hecho && libre) {
+      // Dos polaroids vacías con un corazón y una hoja: invita a sumar lo suyo.
+      art.appendChild(el("div", { class: "rk-polas", "aria-hidden": "true" }, [
+        el("span", { class: "rk-pola rk-pola-1" }, [ico(IC.familia, 26, 1.4)]),
+        el("span", { class: "rk-pola rk-pola-2" }, [ico(IC.libre, 26, 1.4)]),
+      ]));
+      art.appendChild(el("p", { class: "rk-txt", text: t("¿Viste otro momento lindo?", "Saw another lovely moment?") }));
+      art.appendChild(el("p", { class: "rk-sub", text: t("Súbelo aunque no sea un reto: lo que te haya hecho sonreír.", "Share it even if it's not a challenge: anything that made you smile.") }));
+    } else if (!hecho) {
       art.appendChild(el("div", { class: "rk-ico" }, [ico(IC[reto.cat] || IC.libre, 34, 1.4)]));
       art.appendChild(el("p", { class: "rk-txt", text: textoReto(reto) }));
-      if (libre) art.appendChild(el("p", { class: "rk-sub", text: t("No tiene que ser un reto: lo que te haya hecho sonreír.", "It doesn't have to be a challenge: anything that made you smile.") }));
     } else {
       art.appendChild(el("div", { class: "rk-polaroid-caja" }, [
         el("div", { class: "rk-polaroid pop" }, [miniatura(hechos[0], "rk-polaroid-img")]),
