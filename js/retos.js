@@ -114,40 +114,43 @@
 
   // ——— video de bienvenida ———
   // Sale apenas escanean, una sola vez por celular (localStorage
-  // fiesta_intro). Los celulares solo reproducen solos los videos sin
-  // sonido: arranca en silencio, con "Toca para activar el sonido" y
-  // "Saltar". Al terminar (o al saltar) queda la página de retos.
+  // fiesta_intro): el póster con un botón grande "Ver el video". Al tocarlo
+  // se reproduce CON sonido (el toque lo permite en los celulares) y trae
+  // los subtítulos dentro, por si en la fiesta no se escucha. "Saltar"
+  // lleva directo a los retos.
   function mostrarIntro(forzar) {
     // Antes de activar los retos no se gasta: si no, el día de la boda ya
     // no saldría para quien abrió el link antes.
     if (!API || (!forzar && leer("fiesta_intro"))) return;
     guardar("fiesta_intro", "1");
     var v = el("video", { class: "intro-video", src: "video/intro-retos.mp4", poster: "video/intro-retos.jpg",
-      playsinline: true, autoplay: true, muted: true, preload: "auto" });
-    v.muted = true;
-    var sonido = el("button", { type: "button", class: "intro-btn intro-sonido", text: "🔊 " + t("Toca para activar el sonido", "Tap for sound") });
+      playsinline: true, preload: "auto" });
+    var ver = el("button", { type: "button", class: "intro-ver" }, [
+      el("span", { class: "intro-ver-ico", "aria-hidden": "true", text: "▶" }),
+      el("span", { class: "intro-ver-txt", text: t("Ver el video", "Watch the video") }),
+      el("span", { class: "intro-ver-sub", text: t("20 segundos · con sonido y subtítulos", "20 seconds · with sound and subtitles") }),
+    ]);
     var saltar = el("button", { type: "button", class: "intro-btn intro-saltar", text: t("Saltar", "Skip") + " ›" });
-    var caja = el("div", { class: "intro", role: "dialog", "aria-modal": "true", "aria-label": t("Video de bienvenida", "Welcome video") }, [v, sonido, saltar]);
+    var caja = el("div", { class: "intro", role: "dialog", "aria-modal": "true", "aria-label": t("Video de bienvenida", "Welcome video") }, [v, ver, saltar]);
     function cerrar() {
       v.pause();
       caja.classList.add("is-saliendo");
       setTimeout(function () { caja.remove(); document.body.classList.remove("intro-abierta"); }, 400);
     }
-    sonido.addEventListener("click", function () {
+    function play() {
+      ver.hidden = true;
       v.muted = false;
-      if (v.ended || v.currentTime > v.duration - 0.5) v.currentTime = 0;
-      v.play().catch(function () {});
-      sonido.remove();
-    });
-    // Tocar el video también activa el sonido (es lo que la gente hace).
-    v.addEventListener("click", function () { if (v.muted) sonido.click(); });
+      if (v.ended) v.currentTime = 0;
+      v.play().catch(function () { ver.hidden = false; });
+    }
+    ver.addEventListener("click", play);
+    // Tocar el video lo pausa o lo sigue.
+    v.addEventListener("click", function () { if (v.paused) play(); else { v.pause(); ver.hidden = false; } });
     saltar.addEventListener("click", cerrar);
     v.addEventListener("ended", cerrar);
     v.addEventListener("error", cerrar);
     document.body.classList.add("intro-abierta");
     document.body.appendChild(caja);
-    var p = v.play();
-    if (p && p.catch) p.catch(function () { /* sin autoplay: se ve el póster y el botón de sonido lo arranca */ });
   }
 
   // ——— íconos (trazo fino, como la invitación) ———
