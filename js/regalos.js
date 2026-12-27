@@ -503,7 +503,7 @@
         if (!nComp && filtro === "completos") filtro = "todos";
       }
       // Con un solo tipo, el filtro no filtra nada: se esconde.
-      filtroEl.hidden = !(nComp && nDisp);
+      filtroEl.hidden = true;
       filtroEl.querySelectorAll("[data-filtro]").forEach(function (b) {
         var f = b.getAttribute("data-filtro");
         b.setAttribute("aria-pressed", String(f === filtro));
@@ -511,9 +511,10 @@
         if (n) n.textContent = f === "disponibles" ? nDisp : nComp;
       });
     }
+    // A pedido de los novios, los regalos ya completos no se muestran:
+    // solo los que todavía se pueden regalar, sin filtro.
     function pasaFiltro(g) {
-      if (filtro === "todos") return true;
-      return filtro === "completos" ? esCompleto(g) : !esCompleto(g);
+      return !esCompleto(g);
     }
 
     function renderGrid() {
@@ -597,7 +598,7 @@
         card.addEventListener("click", function () { seleccionar(g.id); });
         grid.appendChild(card);
       });
-      var hayRegalos = regalos.length > 0;
+      var hayRegalos = regalos.filter(pasaFiltro).length > 0;
       grid.hidden = !hayRegalos;
       if (!emptyEl) return;
       emptyEl.hidden = hayRegalos;
@@ -620,6 +621,9 @@
         reintentar.textContent = "Reintentar";
         reintentar.addEventListener("click", cargarRegalos);
         emptyEl.appendChild(reintentar);
+      } else if (regalos.length) {
+        emptyEl.textContent = "¡Gracias! Ya nos regalaron todo lo de la lista. " +
+          "Si quieres bendecirnos con un aporte, escríbenos por WhatsApp.";
       } else {
         emptyEl.textContent = "Todavía no hay regalos en la lista. Vuelve a intentarlo más tarde " +
           "o escríbenos por WhatsApp si tienes dudas.";
