@@ -1,0 +1,51 @@
+/* recordatorio.css — solo para recordatorio.html. Usa las clases de la
+   invitación (site.css, theme-elegante.css) y agrega lo propio. */
+.rec main { padding-bottom: 40px; }
+.rec .rec-hero { min-height: auto; padding-top: 56px; padding-bottom: 20px; grid-template-columns: 1fr; text-align: center; }
+.rec .rec-hero .hero-copy { margin: 0 auto; align-items: center; }
+.rec-faltan {
+  margin: 14px 0 0; font-family: var(--font-heading); font-style: italic;
+  font-size: clamp(20px, 5vw, 26px); color: var(--color-accent-700);
+}
+.rec-sec { padding: 44px 20px; background: var(--color-bg); }
+.rec-sec:nth-of-type(even) { background: var(--color-surface); }
+.rec-sec:nth-of-type(even) .countdown-box { background: #fff; }
+.rec-sec .envelope-card { max-width: 620px; text-align: center; background: transparent; box-shadow: none; padding: 34px 6px 8px; }
+.rec .rec-hero { background: var(--color-bg); }
+.rec-sec .section-title { margin-bottom: 18px; }
+
+/* tu pase */
+.rec-pase { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.rec-pase-hola { margin: 4px 0 0; font-family: var(--font-heading); font-size: 24px; color: var(--color-text); }
+.rec-pase-num { display: flex; align-items: baseline; gap: 10px; }
+.rec-pase-num strong { font-family: var(--font-heading); font-size: 64px; line-height: 1; color: var(--color-accent-700); font-weight: 600; }
+.rec-pase-num span { font-size: 17px; color: var(--color-text-soft); }
+.rec-pase-nota { margin: 0; max-width: 420px; color: var(--color-text-soft); line-height: 1.5; }
+.rec-pase .btn { margin-top: 8px; }
+
+/* dónde */
+.rec-lugares { display: grid; gap: 26px; margin-top: 8px; }
+.rec-lugar + .rec-lugar { padding-top: 26px; border-top: 1px solid var(--color-divider); }
+.rec-lugar .venue-text { margin: 4px 0 12px; }
+.rec-lugar .venue-actions { justify-content: center; }
+
+/* reglas */
+.rec-reglas { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; text-align: left; }
+.rec-reglas li { display: flex; gap: 14px; align-items: flex-start; }
+.rec-regla-i {
+  flex: 0 0 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--color-accent-100); color: var(--color-accent-700);
+}
+.rec-regla-i svg { width: 22px; height: 22px; }
+.rec-reglas strong { display: block; font-size: 16px; color: var(--color-text); }
+.rec-reglas li > div > span { display: block; margin-top: 2px; font-size: 15px; line-height: 1.45; color: var(--color-text-soft); }
+
+/* regalos */
+.rec-regalos .btn { margin-top: 6px; }
+
+/* cierre */
+.rec-cierre { text-align: center; padding-top: 30px; }
+.rec-cierre-txt { margin: 0; font-family: var(--font-heading); font-size: 22px; color: var(--color-text); }
+.rec-cierre-firma { margin: 4px 0 16px; font-family: var(--font-script); font-size: 38px; color: var(--color-accent-700); }
+.rec-cierre-dudas { margin: 0 0 8px; font-size: 14px; color: var(--color-text-soft); }
+.rec-cierre-dudas a { color: var(--color-accent-700); }

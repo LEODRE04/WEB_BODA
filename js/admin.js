@@ -174,6 +174,38 @@
     var base = estado.datos.urlInvitacion || (location.origin + location.pathname.replace(/[^/]*$/, ""));
     return base.replace(/\/?$/, "/") + "?codigo=" + encodeURIComponent(g.codigo);
   }
+  // Recordatorio (enero 2027): link a recordatorio.html y el mensaje para
+  // pegar en WhatsApp, distinto para quien va solo a la ceremonia.
+  function linkRecordatorioDe(g) {
+    var base = estado.datos.urlInvitacion || (location.origin + location.pathname.replace(/[^/]*$/, ""));
+    return base.replace(/\/?(index\.html)?$/, "/") + "recordatorio.html?codigo=" + encodeURIComponent(g.codigo);
+  }
+  function mensajeRecordatorioDe(g) {
+    var link = linkRecordatorioDe(g);
+    if (g.tipo === "ceremonia") {
+      return [
+        "¡Hola! 😊",
+        "¡Ya falta muy poquito para nuestra boda! ❤️ Estamos muy felices de poder compartir este día tan especial con ustedes.",
+        "Queríamos pedirles que nos confirmen por aquí su asistencia a la ceremonia del *9 de enero*.",
+        "También queremos recordarles que será una celebración exclusivamente para adultos, por lo que en esta ocasión no contaremos con niños. ¡Muchas gracias por comprenderlo!",
+        "Les dejamos nuevamente el enlace de nuestra boda, donde encontrarán la hora, la ubicación y todos los detalles:",
+        "🔗 " + link,
+        "¡Será una alegría contar con ustedes en este día tan especial!",
+        "*André y Chris*",
+      ].join("\n\n");
+    }
+    return [
+      "¡Hola! 😊",
+      "¡Ya falta muy poquito para nuestra boda! ❤️ Estamos muy felices de poder compartir este día tan especial con ustedes.",
+      "Queríamos pedirles que nos confirmen por aquí su asistencia para el *9 de enero*.",
+      "Aprovechamos para recordarles que será una celebración exclusivamente para adultos, por lo que en esta ocasión no contaremos con niños. ¡Gracias por comprenderlo!",
+      "Después de la ceremonia tendremos una recepción. Recuerden que, por temas de aforo, esta es solo para un grupo de invitados. En su invitación personalizada podrán consultar la cantidad de pases que tienen asignados.",
+      "Les dejamos nuevamente el enlace con todos los detalles, su pase y las ubicaciones:",
+      "🔗 " + link,
+      "¡Muchas gracias por acompañarnos! Estamos muy emocionados de celebrar con ustedes. ❤️",
+      "*André y Chris*",
+    ].join("\n\n");
+  }
   function whatsappDe(g) {
     var texto = "Hola " + g.nombre + ", te recordamos confirmar tu asistencia a nuestra boda. Aquí está tu invitación: " +
       linkDe(g) + " — André y Krisli";
@@ -524,6 +556,10 @@
             : '<span class="adm-inv-mesa">' + (esSignificativa(g) ? "Sin mesa · no vendrá" : "Sin mesa · solo ceremonia") + '</span>') +
           '<div class="adm-inv-acciones">' +
             '<button type="button" class="adm-btn adm-btn-mini" data-accion="copiar">Copiar link</button>' +
+            (vaACeremonia(g) && e !== "rechazado"
+              ? '<button type="button" class="adm-btn adm-btn-mini" data-accion="copiar-recordatorio">Copiar recordatorio</button>' +
+                '<button type="button" class="adm-btn adm-btn-mini" data-accion="copiar-link-recordatorio">Link del recordatorio</button>'
+              : "") +
             (e !== "confirmado" && e !== "rechazado" && vaACeremonia(g) ? '<a class="adm-btn adm-btn-mini" target="_blank" rel="noopener" href="' + esc(whatsappDe(g)) + '">Recordar por WhatsApp</a>' : "") +
             (vaACeremonia(g) || r ? '<button type="button" class="adm-btn adm-btn-mini" data-accion="editar" aria-expanded="' + editando + '">' + (r ? "Editar respuesta" : "Cargar respuesta") + '</button>' : "") +
             (vaACeremonia(g)
@@ -622,6 +658,10 @@
       var accion = b.getAttribute("data-accion");
       if (accion === "copiar") {
         copiar(linkDe(g));
+      } else if (accion === "copiar-recordatorio") {
+        copiar(mensajeRecordatorioDe(g), "Recordatorio copiado" + (g.tipo === "ceremonia" ? " (solo ceremonia)." : " (ceremonia y recepción)."));
+      } else if (accion === "copiar-link-recordatorio") {
+        copiar(linkRecordatorioDe(g), "Link del recordatorio copiado.");
       } else if (accion === "duda") {
         var marcar = estadoDe(g) !== "duda";
         b.disabled = true;
@@ -693,10 +733,10 @@
 
   function invitado(codigo) { return estado.datos.invitados.filter(function (g) { return g.codigo === codigo; })[0]; }
 
-  function copiar(texto) {
+  function copiar(texto, aviso) {
     (navigator.clipboard ? navigator.clipboard.writeText(texto) : Promise.reject()).then(function () {
-      toast("Link copiado.");
-    }).catch(function () { window.prompt("Copia el link:", texto); });
+      toast(aviso || "Link copiado.");
+    }).catch(function () { window.prompt("Copia el texto:", texto); });
   }
 
   function asignarMesa(g, idMesa) {

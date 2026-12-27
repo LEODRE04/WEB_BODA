@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no">
+<title>Recordatorio — André &amp; Krisli, 9 de enero de 2027</title>
+<meta name="description" content="Ya casi es el día: fecha, lugar, tu pase y lo que debes saber.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="¡Ya casi es el día! — André &amp; Krisli">
+<meta property="og:description" content="Sábado 9 de enero de 2027, 2:00 p.m. Tu pase, el lugar y lo que debes saber.">
+<meta property="og:image" content="https://boda-andre-krisli.vercel.app/img/p3.jpg">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Parisienne&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="css/tokens.css?v=202612271623">
+<link rel="stylesheet" href="css/site.css?v=202612271623">
+<link rel="stylesheet" href="css/theme-elegante.css?v=202612271623">
+<link rel="stylesheet" href="css/recordatorio.css?v=202612271623">
+</head>
+<!-- Recordatorio (enero 2027): versión corta de la invitación para el
+     mensaje de recordatorio. Mismo ?codigo= que la invitación; sin sobre,
+     sin música y sin RSVP (ya cerró). Lógica en js/recordatorio.js. -->
+<body class="solo-ceremonia rec">
+
+<main>
+
+  <section class="hero rec-hero">
+    <div class="hero-copy">
+      <div class="hero-eyebrow">¡Ya casi es el día!</div>
+      <h1 class="hero-names">
+        <span class="hero-name">André</span>
+        <span class="hero-amp"><span class="line" aria-hidden="true"></span><span class="amp">&amp;</span><span class="line" aria-hidden="true"></span></span>
+        <span class="hero-name">Krisli</span>
+      </h1>
+      <p class="rec-faltan" id="rec-faltan">Sábado 9 de enero de 2027</p>
+    </div>
+  </section>
+
+  <!-- Tu pase: se llena con los datos del invitado (js/recordatorio.js) -->
+  <section class="rec-sec" id="pase">
+    <div class="envelope-card floral-frame rec-pase" id="rec-pase">
+      <div class="section-kicker">Tu pase</div>
+      <p class="rec-pase-hola" id="rec-hola">Preparando tu pase…</p>
+      <div class="rec-pase-num" id="rec-pase-num" hidden>
+        <strong id="rec-pase-n"></strong>
+        <span id="rec-pase-txt"></span>
+      </div>
+      <p class="rec-pase-nota" id="rec-pase-nota" hidden></p>
+      <button type="button" class="btn btn-primary" id="rec-pase-btn" hidden>Descargar mi pase</button>
+    </div>
+  </section>
+
+  <section class="rec-sec" id="fecha">
+    <div class="envelope-card floral-frame">
+      <div class="section-kicker">Cuándo</div>
+      <div class="save-date-row">
+        <div class="save-date-side">
+          <span class="save-date-label">Día</span>
+          <strong class="save-date-value">Sábado</strong>
+        </div>
+        <div class="save-date-badge">
+          <span class="save-date-day">09</span>
+          <span class="save-date-month">Enero 2027</span>
+        </div>
+        <div class="save-date-side">
+          <span class="save-date-label">Llegada</span>
+          <strong class="save-date-value">2:00 p.m.</strong>
+        </div>
+      </div>
+      <div class="countdown-grid">
+        <div class="countdown-box"><span class="countdown-num" data-cd="dias">–</span><span class="countdown-lbl">días</span></div>
+        <div class="countdown-box"><span class="countdown-num" data-cd="horas">–</span><span class="countdown-lbl">horas</span></div>
+        <div class="countdown-box"><span class="countdown-num" data-cd="mins">–</span><span class="countdown-lbl">min</span></div>
+        <div class="countdown-box"><span class="countdown-num" data-cd="segs">–</span><span class="countdown-lbl">seg</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rec-sec" id="lugar">
+    <div class="envelope-card floral-frame">
+      <div class="section-kicker">Dónde</div>
+      <h2 class="section-title">Cómo llegar</h2>
+      <div class="rec-lugares">
+        <div class="rec-lugar">
+          <div class="details-label">Ceremonia · 2:00 p.m.</div>
+          <div class="details-heading">Iglesia Vida Nueva Rinconada</div>
+          <p class="venue-text">La Rinconada, La Molina — Lima</p>
+          <div class="venue-actions">
+            <a class="btn btn-primary" href="https://maps.app.goo.gl/JD1ZnHYcVuXzntrSA" target="_blank" rel="noopener">Google Maps</a>
+            <a class="btn btn-secondary" href="https://waze.com/ul?ll=-12.0853388,-76.9257442&amp;navigate=yes" target="_blank" rel="noopener">Waze</a>
+          </div>
+        </div>
+        <div class="rec-lugar" data-reception-only>
+          <div class="details-label sage">Recepción</div>
+          <div class="details-heading">Jirón La Laguna 510 - La Planicie</div>
+          <p class="venue-text">Después de la ceremonia · La Molina — Lima</p>
+          <div class="venue-actions">
+            <a class="btn btn-primary" href="https://www.google.com/maps/search/?api=1&amp;query=Jir%C3%B3n%20La%20Laguna%20510%2C%20La%20Planicie%2C%20La%20Molina%2C%20Lima%2C%20Per%C3%BA" target="_blank" rel="noopener">Google Maps</a>
+            <a class="btn btn-secondary" href="https://waze.com/ul?q=Jir%C3%B3n%20La%20Laguna%20510%2C%20La%20Planicie%2C%20La%20Molina%2C%20Lima%2C%20Per%C3%BA&amp;navigate=yes" target="_blank" rel="noopener">Waze</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rec-sec" id="reglas">
+    <div class="envelope-card floral-frame">
+      <div class="section-kicker">Antes de ir</div>
+      <h2 class="section-title">Lo que debes saber</h2>
+      <ul class="rec-reglas">
+        <li>
+          <span class="rec-regla-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+          <div><strong>Llega a las 2:00 p.m.</strong><span>Así te ubicas con calma y no te pierdes nada de la ceremonia.</span></div>
+        </li>
+        <li>
+          <span class="rec-regla-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1.5a1.5 1.5 0 0 0 0 3V15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1.5a1.5 1.5 0 0 0 0-3Z"/><path d="M14 7v10" stroke-dasharray="2 2"/></svg></span>
+          <div><strong>Solo los pases confirmados</strong><span>Pueden ingresar solo las personas confirmadas en tu pase. Tenlo a la mano en tu celular.</span></div>
+        </li>
+        <li>
+          <span class="rec-regla-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><path d="M3 21v-1a6 6 0 0 1 12 0v1"/><circle cx="17" cy="9" r="2.5"/><path d="M16 21h5v-.5a4.5 4.5 0 0 0-6-4.2"/></svg></span>
+          <div><strong>Celebración para adultos</strong><span>Con excepción de los niños que forman parte de la ceremonia.</span></div>
+        </li>
+        <li>
+          <span class="rec-regla-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 6v4h3v11h10V10h3V6l-4-3a4 4 0 0 1-8 0Z"/></svg></span>
+          <div><strong>Formal o sport elegante</strong><span>Cómodo, pero con un toque formal. Y, con cariño, reservemos el blanco para la novia.</span></div>
+        </li>
+        <li>
+          <span class="rec-regla-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14v-5l-2-5H7l-2 5Z"/><path d="M5 12h14"/><circle cx="8" cy="17" r="1.6"/><circle cx="16" cy="17" r="1.6"/></svg></span>
+          <div><strong>Estacionamiento limitado</strong><span>Llega con tiempo o coordina con otros invitados para ir en un solo auto.</span></div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="rec-sec" id="regalos">
+    <div class="envelope-card floral-frame rec-regalos">
+      <div class="section-kicker sage">Mesa de regalos</div>
+      <h2 class="section-title">Tu presencia es el regalo</h2>
+      <p class="section-lede section-lede-centro">Si además quieres acompañarnos con un regalo, todavía quedan algunos en la lista, o puedes hacer un aporte por Yape o transferencia.</p>
+      <a class="btn btn-primary" id="rec-regalos-link" href="regalos.html">Ver la lista de regalos</a>
+    </div>
+  </section>
+
+  <section class="rec-sec rec-cierre">
+    <p class="rec-cierre-txt">Nos vemos pronto. ¡Gracias por acompañarnos!</p>
+    <p class="rec-cierre-firma">André &amp; Krisli</p>
+    <p class="rec-cierre-dudas">¿Alguna duda? <a href="https://wa.me/51992770777" id="rec-wa" target="_blank" rel="noopener">Escríbenos por WhatsApp</a></p>
+    <p class="rec-cierre-dudas"><a href="index.html" id="rec-inv">Ver la invitación completa</a></p>
+  </section>
+
+</main>
+
+<script src="js/config.js?v=202612271623"></script>
+<script src="js/pase.js?v=202612271623"></script>
+<script src="js/recordatorio.js?v=202612271623"></script>
+</body>
+</html>

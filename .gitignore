@@ -19,3 +19,5 @@ server/invitados.real-links.csv
 server/*.local.json
 server/invitados.real-importar.tsv
 regalos-local.html
+recordatorio-local.html
+admin-local.html
