@@ -49,3 +49,7 @@
 .rec-cierre-firma { margin: 4px 0 16px; font-family: var(--font-script); font-size: 38px; color: var(--color-accent-700); }
 .rec-cierre-dudas { margin: 0 0 8px; font-size: 14px; color: var(--color-text-soft); }
 .rec-cierre-dudas a { color: var(--color-accent-700); }
+
+/* foto de la sesión en la portada */
+.rec .rec-foto { width: min(320px, 82vw); margin: 26px auto 0; transform: rotate(-1.5deg); }
+.rec .rec-foto img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%; border-radius: 14px; }
