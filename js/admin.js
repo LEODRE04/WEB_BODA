@@ -191,7 +191,7 @@
         "Les dejamos nuevamente el enlace de nuestra boda, donde encontrarán la hora, la ubicación y todos los detalles:",
         "🔗 " + link,
         "¡Será una alegría contar con ustedes en este día tan especial!",
-        "*André y Chris*",
+        "*André y Krisli*",
       ].join("\n\n");
     }
     return [
@@ -203,7 +203,7 @@
       "Les dejamos nuevamente el enlace con todos los detalles, su pase y las ubicaciones:",
       "🔗 " + link,
       "¡Muchas gracias por acompañarnos! Estamos muy emocionados de celebrar con ustedes. ❤️",
-      "*André y Chris*",
+      "*André y Krisli*",
     ].join("\n\n");
   }
   function whatsappDe(g) {
