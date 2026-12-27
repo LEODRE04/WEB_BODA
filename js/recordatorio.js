@@ -1,7 +1,7 @@
 // recordatorio.js — página corta de recordatorio (recordatorio.html).
 // Mismo ?codigo= y mismo backend que la invitación: muestra el nombre,
 // los pases confirmados (o reservados si no respondió), la recepción solo
-// a quien la tiene, y el botón del pase en PDF (js/pase.js).
+// a quien la tiene, sin descarga de pase.
 (function () {
   "use strict";
   var W = window.WEDDING || {};
@@ -66,7 +66,7 @@
 
   function initPase(codigo) {
     var hola = $("rec-hola"), num = $("rec-pase-num"), n = $("rec-pase-n"), txt = $("rec-pase-txt");
-    var nota = $("rec-pase-nota"), btn = $("rec-pase-btn");
+    var nota = $("rec-pase-nota");
 
     if (!codigo) {
       hola.textContent = "Abre el link que te enviamos por WhatsApp para ver tu pase.";
@@ -107,20 +107,8 @@
         n.textContent = confirmados;
         txt.textContent = confirmados === 1 ? "pase confirmado" : "pases confirmados";
         num.hidden = false;
-        nota.textContent = (g.tipo_invitacion === "ceremonia" ? "Para la ceremonia." : "Para la ceremonia y la recepción.") +
-          " Descárgalo y muéstralo en la entrada.";
+        nota.textContent = (g.tipo_invitacion === "ceremonia" ? "Para la ceremonia." : "Para la ceremonia y la recepción.");
         nota.hidden = false;
-        if (window.WeddingPase) {
-          btn.hidden = false;
-          btn.addEventListener("click", function () {
-            window.WeddingPase.descargar({
-              nombre: r.nombre || g.nombre,
-              numAsistentes: confirmados,
-              tipoInvitacion: g.tipo_invitacion || "completa",
-              codigo: codigo,
-            }, btn);
-          });
-        }
       } else {
         n.textContent = reservados;
         txt.textContent = reservados === 1 ? "pase reservado" : "pases reservados";
